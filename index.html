@@ -62,8 +62,9 @@ input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
 .card{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px;align-content:start}
 .card.best{border-color:var(--co)}
 .chead{display:flex;gap:8px;align-items:center}
-.chead input{font:600 18px "Aptos Display",Aptos,Calibri,Arial,sans-serif;border-color:transparent;background:transparent;padding:0 6px;flex:1}
-.chead input:hover,.chead input:focus{border-color:var(--line)}
+.chead{align-items:flex-start}
+.chead textarea{font:600 18px/1.3 "Aptos Display",Aptos,Calibri,Arial,sans-serif;color:var(--ink);border:1.5px solid transparent;border-radius:8px;background:transparent;padding:9px 6px;flex:1;min-width:0;min-height:44px;resize:none;overflow:hidden;field-sizing:content}
+.chead textarea:hover,.chead textarea:focus{border-color:var(--line)}
 .chead button{padding:0 12px;font-size:14px}
 .tag{font-size:13px;font-weight:600;color:#fff;background:var(--co);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .cyc{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:13px;font-weight:600}
@@ -204,7 +205,7 @@ a{color:var(--co2)}
 <section class="band zone" aria-labelledby="h-b" id="builder">
  <div class="wrap">
   <h2 id="h-b">Build an option</h2>
-  <p class="sub">Enter the jobsite, then add each material with its quantity and truck. Every pit is compared for each material, then the cheapest mix of pits and the cheapest single pit are worked out. Loading, dumping, waiting and shift times come from the Baseline.</p>
+  <p class="sub">Enter the jobsite, then add each material with its quantity and truck. Every pit is compared for each material, then the cheapest mix of pits and the cheapest single pit are worked out. Loading, dumping, waiting and shift times come from the first scenario.</p>
   <div class="panel bform">
    <label class="fld" for="g-job"><span>Jobsite</span><input id="g-job" data-g="job" autocomplete="off" placeholder="Address, place or lat, lon"></label>
    <div class="lnhead" aria-hidden="true"><span>Material</span><span>Quantity (cy)</span><span>Truck</span><span></span></div>
@@ -332,10 +333,10 @@ const DEF=()=>({
   {id:'t2',name:'Side Dump 7 Axle',gvw:95000,tare:41250,labor:45.1375,equip:85,markup:25}],
  mats:[{"id":"m1","name":"Pit Run","tpc":1.47},{"id":"m8","name":"3/4 Road Base","tpc":1.36},{"id":"m9","name":"3/4 Pipe Chips","tpc":1.18},{"id":"m3","name":"Drain Rock","tpc":1.22},{"id":"m10","name":"C-33","tpc":1.13},{"id":"m11","name":"GSB (granular subbase)","tpc":1.5},{"id":"m12","name":"Reject Sand","tpc":1.2},{"id":"m13","name":"Fill Dirt","tpc":1.25},{"id":"m14","name":"4-6\" Cobble","tpc":1.5},{"id":"x20","name":"Black and Tan - Large","tpc":1.22},{"id":"x21","name":"Black and Tan - Medium","tpc":1.2},{"id":"x22","name":"Black and Tan - Road Base - 3/4\"","tpc":1.25},{"id":"x23","name":"Black and Tan - Sand","tpc":1.23},{"id":"x24","name":"Black and Tan - Small","tpc":1.1},{"id":"x25","name":"Boulder","tpc":1.5},{"id":"x26","name":"Chat - 1/4\" Minus","tpc":1.23},{"id":"x27","name":"Chips - 3/4\" - Coarse","tpc":1.17},{"id":"x28","name":"Chips - 3/4\" - Washed","tpc":1.2},{"id":"x29","name":"Chips - 3/8\"","tpc":1.11},{"id":"x30","name":"Chips - 3/8\" - Washed","tpc":1.12},{"id":"x31","name":"Full Fracture","tpc":1.29},{"id":"x32","name":"Gemscape - Large","tpc":1.21},{"id":"x33","name":"Gemscape - Medium","tpc":1.2},{"id":"x34","name":"Gemscape - Small","tpc":1.1},{"id":"x35","name":"Gemscape - XL","tpc":1.27},{"id":"x36","name":"Pit Run - Wet","tpc":1.5},{"id":"x37","name":"Road Base - 3/4\" - ISPWC","tpc":1.25},{"id":"x38","name":"Road Base - 3/4\" - ITD","tpc":1.25},{"id":"x39","name":"Road Base - 3/4\" Wet","tpc":1.42},{"id":"x40","name":"Round Rock - 2\"","tpc":1.21},{"id":"x41","name":"Round Rock - 3/4\"","tpc":1.2},{"id":"x42","name":"Round Rock - Pea Gravel","tpc":1.29},{"id":"x43","name":"Sand - 1/2\" Bedding","tpc":1.2},{"id":"x44","name":"Sand - Type III","tpc":1.12},{"id":"x45","name":"Sand - Utility","tpc":1.12},{"id":"m7","name":"RipRap","tpc":1.3},{"id":"m6","name":"Topsoil - Screened","tpc":1.15},{"id":"m2","name":"Gravel","tpc":1.35},{"id":"m4","name":"Sand","tpc":1.3},{"id":"m5","name":"Dirt","tpc":1.3},{"id":"d1","name":"Dump fee: fill","tpc":1.2,"kind":"dump"},{"id":"d2","name":"Dump fee: concrete, no rebar","tpc":1.3,"kind":"dump"},{"id":"d3","name":"Dump fee: sod","tpc":1.3,"kind":"dump"},{"id":"d4","name":"Dump fee: mixed loads","tpc":1.3,"kind":"dump"},{"id":"d5","name":"Dump fee: concrete with rebar","tpc":1.3,"kind":"dump"},{"id":"d6","name":"Dump fee: asphalt","tpc":"","kind":"dump"},{"id":"d7","name":"Dump fee: vegetation","tpc":"","kind":"dump"},{"id":"d8","name":"Disposal (Premier, unspecified)","tpc":"","kind":"dump"}],
  sources:[{"id":"p2","name":"Broken Rock","addr":"2500 S Amyx Rd, Boise, ID 83705","prices":{"m1":3.25,"m8":6.25,"m9":13.5,"m3":13.0,"m10":18.0,"m11":3.75,"m12":2.85,"m13":4.2,"m14":20.0,"d1":2.0,"d2":3.0,"d3":3.0},"asof":"2025-12-01"},{"id":"p3","name":"Dirt King","addr":"11500 Joplin Rd, Boise, ID 83714","prices":{}},{"id":"p4","name":"Premier - Boise Pit","addr":"8770 E Blacks Creek Road, Boise, ID 83716","prices":{"m1":3.95,"m8":8.0,"m9":14.0,"m11":4.25,"m6":17.0,"d8":3.25,"x43":4.0},"asof":"2026-05-01","tpc":{"m1":1.52,"m11":1.32,"m8":1.25,"m9":1.21,"m6":1.15,"x43":1.21}},{"id":"p5","name":"Premier - Desert View Pit","addr":"9501 S Pleasant Valley Road, Boise, ID 83705","prices":{"m1":3.35,"m8":6.0,"m9":12.5,"m10":17.5,"m11":4.25,"m13":3.25,"m14":22.0,"m7":45.0,"d8":3.25,"d6":0.0,"x20":65.0,"x21":65.0,"x24":65.0,"x27":11.75,"x31":45.0,"x36":9.0,"x37":7.0,"x39":12.5,"x42":32.0,"x43":3.25,"x44":6.0,"x45":12.0},"asof":"2026-05-01","tpc":{"m1":1.45,"x36":1.5,"m13":1.5,"m11":1.4,"m8":1.31,"x37":1.31,"x39":1.42,"x27":1.13,"m9":1.13,"x24":1.1,"x21":1.2,"x20":1.22,"x43":1.12,"x44":1.12,"x45":1.12,"m10":1.15,"m14":1.24,"x42":1.23,"m7":1.25,"x31":1.29}},{"id":"p6","name":"Premier - Badger Pit","addr":"2215 W Sales Yard Road, Emmett, ID 83617","prices":{"m1":8.5,"m8":10.5,"m9":16.5,"m3":16.5,"m10":16.0,"m11":6.5,"m13":4.0,"m14":35.0,"m6":18.0,"d8":3.25,"x23":12.0,"x26":5.0,"x27":15.5,"x28":22.0,"x30":32.0,"x37":11.0,"x38":11.5,"x40":18.0,"x41":20.0,"x42":32.0,"x43":5.0,"x45":12.0},"asof":"2026-05-01","tpc":{"m13":1.2,"m11":1.32,"m1":1.52,"m8":1.25,"x37":1.25,"x38":1.25,"x27":1.21,"m9":1.21,"x28":1.2,"x30":1.09,"m3":1.32,"x40":1.32,"m6":1.15,"x43":1.21,"x26":1.21,"x45":1.12,"x23":1.25,"m10":1.16,"x41":1.21,"x42":1.36,"m14":1.1}},{"id":"p7","name":"Suncore - Badger","addr":"11836 Pleasant Valley Rd, Kuna ID 83634","prices":{"m1":3.5,"m8":6.75,"m9":12.5,"m3":13.0,"m10":14.25},"asof":"2022-01-01"},{"id":"p8","name":"Suncore - Joplin","addr":"10988 Joplin Rd., Boise ID 83714","prices":{}},{"id":"p9","name":"Premier - Jack's Pit","addr":"9498 S Pleasant Valley Road, Boise, ID 83705","prices":{"m1":3.75,"m9":13.0,"m3":12.5,"m10":17.5,"m11":4.25,"m13":3.25,"m14":22.0,"x26":3.0,"x27":11.75,"x29":20.0,"x37":7.5,"x38":8.0,"x39":10.5,"x40":13.0,"x41":11.0,"x42":32.0,"x43":3.0,"x44":6.0,"x45":12.0},"asof":"2026-05-01","tpc":{"m13":1.5,"m1":1.45,"m11":1.4,"x37":1.31,"x38":1.31,"x39":1.42,"x27":1.13,"m9":1.13,"x29":1.11,"m3":1.22,"x40":1.21,"x43":1.12,"x26":1.26,"x44":1.12,"x45":1.12,"m10":1.15,"x41":1.2,"m14":1.24,"x42":1.23}},{"id":"p10","name":"Premier - Pintail Pit","addr":"26237 Deb Lane, Parma, ID 83660","prices":{"m1":7.0,"m8":9.25,"m9":14.5,"m3":15.0,"m10":14.25,"m11":5.5,"m13":4.0,"m6":15.0,"d8":3.25,"x27":13.75,"x28":20.0,"x30":30.0,"x37":9.5,"x40":17.0,"x41":20.0,"x42":32.0,"x43":5.0},"asof":"2026-05-01","tpc":{"m13":1.2,"m11":1.32,"m1":1.52,"m8":1.24,"x37":1.24,"x27":1.21,"m9":1.21,"x28":1.21,"x30":1.15,"m3":1.32,"x40":1.2,"m6":1.15,"x43":1.21,"m10":1.16,"x41":1.2,"x42":1.36}},{"id":"p11","name":"Premier - Spring Creek Quarry","addr":"5828 Spring Creek Road, Emmett, ID 83617","prices":{"x20":37.0,"x21":37.0,"x22":10.0,"x23":10.0,"x24":37.0},"asof":"2026-05-01","tpc":{"x22":1.25,"x24":1.1,"x21":1.2,"x20":1.22,"x23":1.2}},{"id":"p12","name":"Premier - Church Quarry","addr":"9825 Liberty Road, Sweet, ID 83670","prices":{"m1":10.75,"m8":11.25,"m7":20.0,"x31":20.0,"x32":20.0,"x33":20.0,"x35":20.0},"asof":"2026-05-01","tpc":{"m1":1.52,"m8":1.25,"x33":1.2,"x32":1.23,"x35":1.27,"x31":1.29,"m7":1.31}}],
- job:'',bd:{mat:'m8',src:'p2',trk:'t2',pct:.95,lines:[{id:'l1',mat:'m8',qty:500,trk:'t2'}]},v:4,
+ job:'',bd:{mat:'m8',src:'p2',trk:'t2',pct:.95,lines:[{id:'l1',mat:'m8',qty:500,trk:'t2'}]},v:5,
  scen:[
-  {id:'s1',name:'Baseline',qty:500,travel:15,load:10,dump:5,wait:5,hours:9,pre:15,end:0,mat:'m2',truck:'t2',pct:.95,matCost:0,n:1},
-  {id:'s2',name:'Option 1',qty:500,travel:40,load:15,dump:5,wait:5,hours:9,pre:15,end:0,mat:'m2',truck:'t2',pct:.95,matCost:0,n:1}],
+  {id:'s1',name:'Baseline',qty:500,travel:15,load:10,dump:5,wait:5,hours:9,pre:15,end:0,mat:'m2',truck:'t2',pct:.95,matCost:0,n:1,auto:true},
+  {id:'s2',name:'Option 1',qty:500,travel:40,load:15,dump:5,wait:5,hours:9,pre:15,end:0,mat:'m2',truck:'t2',pct:.95,matCost:0,n:1,auto:true}],
  prod:{hours:9,loads:6,tpl:24,mat:'m2',rate:135,cmp:'s1'},
  routes:[],rf:{job:'',pit:'',allow:15,sc:'s1'}
 });
@@ -379,12 +380,20 @@ function calc(s){
 const F=(s,k,label,unit,step='any')=>`<label class="f" for="${s.id}-${k}"><span>${label}</span><input id="${s.id}-${k}" type="number" min="0" step="${step}" data-s="${s.id}" data-k="${k}" value="${esc(s[k])}"><span>${unit}</span></label>`;
 const sel=(s,k,label,opts)=>`<label class="f w" for="${s.id}-${k}"><span>${label}</span><select id="${s.id}-${k}" data-s="${s.id}" data-k="${k}">${opts}</select></label>`;
 
+// Scenarios are named "Material · Pit · Truck" until the user types their own name
+function nameScen(){
+ const used=new Set(S.scen.filter(s=>!s.auto).map(s=>s.name.trim()));
+ S.scen.forEach(s=>{ if(!s.auto) return;
+  const base=[mat(s.mat)?.name,S.sources.find(p=>p.id===s.src)?.name||'Other pit',truck(s.truck)?.name].filter(Boolean).join(' · ');
+  let nm=base, i=2; while(used.has(nm)) nm=`${base} (${i++})`; used.add(nm); s.name=nm; });
+}
+const fitName=el=>{ if(CSS.supports?.('field-sizing','content')) return; el.style.height='auto'; el.style.height=el.scrollHeight+3+'px'; };
 function renderCards(){
- const many=S.scen.length>1;
+ nameScen(); const many=S.scen.length>1;
  $('cards').innerHTML=S.scen.map(s=>`
  <article class="card" id="card-${s.id}">
   <div class="chead">
-   <input aria-label="Scenario name" id="${s.id}-name" data-s="${s.id}" data-k="name" value="${esc(s.name)}">
+   <textarea aria-label="Scenario name" id="${s.id}-name" data-s="${s.id}" data-k="name" rows="1" class="sname" title="Named for material, pit and truck until you type your own name">${esc(s.name)}</textarea>
    <span class="tag" data-o="tag" hidden>Lowest total</span>
    <button type="button" data-dup="${s.id}" title="Duplicate">Copy</button>
    ${many?`<button type="button" data-del="${s.id}" title="Remove" aria-label="Remove ${esc(s.name)}">✕</button>`:''}
@@ -419,6 +428,7 @@ function renderCards(){
   </fieldset>
   <div class="out" data-o="out"></div>
  </article>`).join('');
+ document.querySelectorAll('.sname').forEach(el=>{ fitName(el); el.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); } }; el.addEventListener('input',()=>fitName(el)); });
  const rs=$('r-sc'); if(!S.scen.some(s=>s.id===S.rf.sc)) S.rf.sc=S.scen[0].id;
  rs.innerHTML=S.scen.map(s=>`<option value="${esc(s.id)}"${s.id===S.rf.sc?' selected':''}>${esc(s.name)}</option>`).join('');
  update();
@@ -532,6 +542,7 @@ function updateProd(){
 }
 
 function renderAll(){
+ nameScen();
  $('g-job').value=S.job||'';
  renderBuilder();
  $('r-job').value=S.rf.job; $('r-pit').value=S.rf.pit; $('r-allow').value=S.rf.allow;
@@ -559,7 +570,7 @@ function onInput(e){
   else if(k==='ll'){ const m=v.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/); if(m){ p.lat=+m[1]; p.lon=+m[2]; p.geoq=p.addr; p.approx=false; } else if(!v.trim()){ delete p.lat; delete p.lon; } }
   else { p[k]=v; if(k==='addr'){ delete p.lat; delete p.lon; } }
   update(); return; }
- else if(el.dataset.s){ const s=S.scen.find(x=>x.id===el.dataset.s); if(s) s[k]=val; if(k==='name') renderProdSoon(); }
+ else if(el.dataset.s){ const s=S.scen.find(x=>x.id===el.dataset.s); if(s){ s[k]=val; if(k==='name') s.auto=!String(v).trim(); } if(k==='name') renderProdSoon(); }
  else if(el.dataset.t){ const t=S.trucks.find(x=>x.id===el.dataset.t); if(t) t[k]=val; }
  else if(el.dataset.m){ const m=S.mats.find(x=>x.id===el.dataset.m); if(m) m[k]=k==='tpc'?(v===''?'':num(v)):val; }
  else if(el.dataset.rf){ S.rf[el.dataset.rf]=el.type==='number'?num(v):v; if(el.dataset.rf==='allow'||el.dataset.rf==='sc') renderRes(); save(); return; }
@@ -576,8 +587,10 @@ function onChange(e){
   renderCards(); renderProd(); renderBuilder();
  }
  if(el.dataset.src){ renderCards(); renderBuilder(); renderSrcs(); }
+ if(el.dataset.s&&el.dataset.k==='name'&&!el.value.trim()){ renderCards(); renderProd(); update(); }
+ if(el.dataset.s&&el.dataset.k==='truck'){ const id=el.id; renderCards(); renderProd(); update(); $(id)?.focus(); }
  if(el.dataset.s&&(el.dataset.k==='src'||el.dataset.k==='mat')){
-  const id=el.id, s=S.scen.find(x=>x.id===el.dataset.s); renderCards(); $(id)?.focus();
+  const id=el.id, s=S.scen.find(x=>x.id===el.dataset.s); renderCards(); renderProd(); update(); $(id)?.focus();
   if(el.dataset.k==='src'&&s.src&&S.job.trim()) routeScenario(s);
  }
  snap();
@@ -587,7 +600,7 @@ function onClick(e){
  const b=e.target.closest('button'); if(!b) return;
  const d=b.dataset;
  if(d.del){ S.scen=S.scen.filter(s=>s.id!==d.del); if(S.prod.cmp===d.del) S.prod.cmp=S.scen[0].id; renderCards(); renderProd(); snap(); toast('Scenario removed — Undo to restore'); }
- else if(d.dup){ const s=S.scen.find(x=>x.id===d.dup), c={...s,id:nid('s'),name:s.name+' copy'}; S.scen.splice(S.scen.indexOf(s)+1,0,c); renderCards(); renderProd(); snap(); $(c.id+'-name').focus(); }
+ else if(d.dup){ const s=S.scen.find(x=>x.id===d.dup), c={...s,id:nid('s'),name:s.auto?s.name:s.name+' copy'}; S.scen.splice(S.scen.indexOf(s)+1,0,c); renderCards(); renderProd(); snap(); $(c.id+'-name').focus(); }
  else if(d.delt){ S.trucks=S.trucks.filter(t=>t.id!==d.delt); S.scen.forEach(s=>{if(s.truck===d.delt) s.truck=S.trucks[0].id}); renderAll(); snap(); toast('Truck removed — Undo to restore'); }
  else if(d.show){ const r=S.routes.find(x=>x.id===d.show); if(r){ showRoute(r); $('route-finder').scrollIntoView({block:'start'}); } }
  else if(d.goto){ S.rf.sc=d.goto; $('r-sc').value=d.goto; $('route-finder').scrollIntoView({block:'start'}); $('r-job').focus({preventScroll:true}); }
@@ -602,8 +615,7 @@ function onClick(e){
 
 function addOption(){
  const base=S.scen[S.scen.length-1];
- const used=new Set(S.scen.map(s=>s.name)); let i=1; while(used.has('Option '+i)) i++;
- const s={...base,id:nid('s'),name:'Option '+i}; S.scen.push(s);
+ const s={...base,id:nid('s'),name:'',auto:true}; S.scen.push(s);
  renderCards(); renderProd(); snap(); $(s.id+'-travel').focus();
 }
 
@@ -836,10 +848,9 @@ async function buildOption(pid,lid,batch){
   busy(true,`Finding ${p.name}…`); const b=await locate(p);
   busy(true,'Finding the driving route…'); const rt=await routeBetween(a,b);
   const r=keepRoute(a,b,p,rt), base=S.scen[0], tm=rt.carMin*(1+num(S.rf.allow)/100);
-  const used=new Set(S.scen.map(x=>x.name)); let nm=`${p.name}, ${mname(ln.mat)}`, i=2; while(used.has(nm)) nm=`${p.name}, ${mname(ln.mat)} ${i++}`;
-  const sc={...base,id:nid('s'),name:nm,qty:num(ln.qty),mat:ln.mat,truck:ln.trk,pct:base.pct,src:p.id,matCost:0,travel:Math.round(tm),route:{rid:r.id,name:r.name,miles:rt.miles,truckMin:tm}};
+  const sc={...base,id:nid('s'),name:'',auto:true,qty:num(ln.qty),mat:ln.mat,truck:ln.trk,pct:base.pct,src:p.id,matCost:0,travel:Math.round(tm),route:{rid:r.id,name:r.name,miles:rt.miles,truckMin:tm}};
   S.scen.push(sc); renderCards(); renderProd(); renderRoutes(); snap(); showRoute(r);
-  const res=calc(sc);
+  const res=calc(sc), nm=sc.name;
   busy(false,`Added "${nm}": ${usd(res.perCy)}/cy to haul, ${res.priced?usd(res.delivered,0)+' delivered':'no price on file'}.`);
   if(!batch) $('card-'+sc.id)?.scrollIntoView({block:'start'});
   return sc;
@@ -952,6 +963,9 @@ function start(data){
   S.v=3; }
  if(S.v<4){ const gone=['p1','p13','p14','p15','p16']; // Ada and pits over 90 min from Boise
   S.sources=S.sources.filter(p=>!gone.includes(p.id)); S.scen.forEach(x=>{ if(gone.includes(x.src)) x.src=''; }); S.v=4; }
+ if(S.v<5){ // name default and builder-made scenarios after their material, pit and truck
+  const pits=S.sources.map(p=>p.name+', ');
+  S.scen.forEach(x=>{ const n=String(x.name||'').replace(/( copy| \d+)+$/,''); if(/^(Baseline|Option( \d+)?)$/.test(n)||!n.trim()||pits.some(q=>n.startsWith(q))) x.auto=true; }); S.v=5; }
  S.scen.forEach(x=>{ if(x.qty==null) x.qty=S.qty??500; });
  if(!S.bd.lines?.length) S.bd.lines=[{id:'l1',mat:S.bd.mat||S.mats[0].id,qty:S.qty??500,trk:S.bd.trk||S.trucks[0].id}];
  S.routes=S.routes||[]; S.rf=S.rf||{job:'',pit:'',allow:15,sc:S.scen[0].id};
