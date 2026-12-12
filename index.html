@@ -210,7 +210,7 @@ a{color:var(--co2)}
   <div class="panel" style="margin-top:12px">
    <h3 id="bd-h">Cost by source</h3>
    <div id="bd-out"><p class="sub">Enter the jobsite and choose "Compare sources" to see material, trucking and total cost from every pit.</p></div>
-   <p class="note" style="margin-top:10px">Prices are pre-tax, from the Agg Pricing list updated 01/01/2022. Check current prices with the pit. Sales tax is added to material, not to dump fees.</p>
+   <p class="note" style="margin-top:10px">Prices are pre-tax, from the Agg Pricing list: Premier pits effective May 1, 2026, Broken Rock Dec 1, 2025, Suncore - Badger from the 2022 list. Check current prices with the pit. Sales tax is added to material, not to dump fees.</p>
   </div>
  </div>
 </section>
@@ -287,7 +287,7 @@ a{color:var(--co2)}
   </div>
   <div class="panel" style="margin-top:16px">
    <h3>Pits and prices</h3>
-   <p class="note">Prices in $/ton, pre-tax. Blank means no price on file. Locations are found from the address the first time they're needed; type "lat, lon" in Location to set one exactly.</p>
+   <p class="note">Prices in $/ton, pre-tax. Blank means no price on file; 0 means free. Premier pits use their own tons-per-cy conversions from the May 2026 price sheet; other pits use the material's conversion. Locations are found from the address the first time they're needed; type "lat, lon" in Location to set one exactly.</p>
    <div class="scroll"><table class="stab"><thead id="srch"></thead><tbody id="srcs"></tbody></table></div>
    <div><button id="b-adds" class="add" type="button">Add pit</button></div>
   </div>
@@ -324,24 +324,9 @@ const DEF=()=>({
  trucks:[
   {id:'t1',name:'4 Axle Dump Truck (White)',gvw:56000,tare:27720,labor:45.14,equip:55,markup:25},
   {id:'t2',name:'Side Dump 7 Axle',gvw:95000,tare:41250,labor:45.1375,equip:85,markup:25}],
- mats:[
-  {id:'m1',name:'Pit Run',tpc:1.47},{id:'m8',name:'3/4 Road Base',tpc:1.36},{id:'m9',name:'3/4 Pipe Chips',tpc:1.18},
-  {id:'m3',name:'Drain Rock',tpc:1.22},{id:'m10',name:'C-33',tpc:1.13},{id:'m2',name:'Gravel',tpc:1.35},
-  {id:'m4',name:'Sand',tpc:1.3},{id:'m5',name:'Dirt',tpc:1.3},{id:'m6',name:'Top Soil',tpc:1.2},{id:'m7',name:'Rip Rap',tpc:1},
-  {id:'d1',name:'Dump fee: fill',tpc:1.2,kind:'dump'},{id:'d2',name:'Dump fee: concrete, no rebar',tpc:1.3,kind:'dump'},
-  {id:'d3',name:'Dump fee: sod',tpc:1.3,kind:'dump'},{id:'d4',name:'Dump fee: mixed loads',tpc:1.3,kind:'dump'},
-  {id:'d5',name:'Dump fee: concrete with rebar',tpc:1.3,kind:'dump'},{id:'d6',name:'Dump fee: asphalt',tpc:'',kind:'dump'},
-  {id:'d7',name:'Dump fee: vegetation',tpc:'',kind:'dump'}],
- sources:[
-  {id:'p1',name:'Ada Sand and Gravel',addr:'9498 S Pleasant Vly Rd, Boise, ID 83705',prices:{}},
-  {id:'p2',name:'Broken Rock',addr:'2500 S Amyx Rd, Boise, ID 83705',prices:{m1:3.25,m8:6.35,m9:13,m3:13,m10:16.75,d1:2,d2:3,d3:3}},
-  {id:'p3',name:'Dirt King',addr:'11500 Joplin Rd, Boise, ID 83714',prices:{}},
-  {id:'p4',name:'Premier - Black Creek',addr:'8770 E Blacks Creek Road, Boise, ID',prices:{}},
-  {id:'p5',name:'Premier - Dessert View',addr:'9501 S Pleasant Valley Road, Boise, ID 83705',prices:{}},
-  {id:'p6',name:'Premier - Emmett Badger Pit',addr:'2215 W Sales Yard Rd, Emmett, ID',prices:{}},
-  {id:'p7',name:'Suncore - Badger',addr:'11836 Pleasant Valley Rd, Kuna ID 83634',prices:{m1:3.5,m8:6.75,m9:12.5,m3:13,m10:14.25}},
-  {id:'p8',name:'Suncore - Joplin',addr:'10988 Joplin Rd., Boise ID 83714',prices:{}}],
- job:'',bd:{mat:'m8',src:'p2',trk:'t2',pct:.95,lines:[{id:'l1',mat:'m8',qty:500,trk:'t2'}]},v:2,
+ mats:[{"id":"m1","name":"Pit Run","tpc":1.47},{"id":"m8","name":"3/4 Road Base","tpc":1.36},{"id":"m9","name":"3/4 Pipe Chips","tpc":1.18},{"id":"m3","name":"Drain Rock","tpc":1.22},{"id":"m10","name":"C-33","tpc":1.13},{"id":"m11","name":"GSB (granular subbase)","tpc":1.5},{"id":"m12","name":"Reject Sand","tpc":1.2},{"id":"m13","name":"Fill Dirt","tpc":1.25},{"id":"m14","name":"4-6\" Cobble","tpc":1.5},{"id":"x20","name":"Black and Tan - Large","tpc":1.22},{"id":"x21","name":"Black and Tan - Medium","tpc":1.2},{"id":"x22","name":"Black and Tan - Road Base - 3/4\"","tpc":1.25},{"id":"x23","name":"Black and Tan - Sand","tpc":1.23},{"id":"x24","name":"Black and Tan - Small","tpc":1.1},{"id":"x25","name":"Boulder","tpc":1.5},{"id":"x26","name":"Chat - 1/4\" Minus","tpc":1.23},{"id":"x27","name":"Chips - 3/4\" - Coarse","tpc":1.17},{"id":"x28","name":"Chips - 3/4\" - Washed","tpc":1.2},{"id":"x29","name":"Chips - 3/8\"","tpc":1.11},{"id":"x30","name":"Chips - 3/8\" - Washed","tpc":1.12},{"id":"x31","name":"Full Fracture","tpc":1.29},{"id":"x32","name":"Gemscape - Large","tpc":1.21},{"id":"x33","name":"Gemscape - Medium","tpc":1.2},{"id":"x34","name":"Gemscape - Small","tpc":1.1},{"id":"x35","name":"Gemscape - XL","tpc":1.27},{"id":"x36","name":"Pit Run - Wet","tpc":1.5},{"id":"x37","name":"Road Base - 3/4\" - ISPWC","tpc":1.25},{"id":"x38","name":"Road Base - 3/4\" - ITD","tpc":1.25},{"id":"x39","name":"Road Base - 3/4\" Wet","tpc":1.42},{"id":"x40","name":"Round Rock - 2\"","tpc":1.21},{"id":"x41","name":"Round Rock - 3/4\"","tpc":1.2},{"id":"x42","name":"Round Rock - Pea Gravel","tpc":1.29},{"id":"x43","name":"Sand - 1/2\" Bedding","tpc":1.2},{"id":"x44","name":"Sand - Type III","tpc":1.12},{"id":"x45","name":"Sand - Utility","tpc":1.12},{"id":"m7","name":"RipRap","tpc":1.3},{"id":"m6","name":"Topsoil - Screened","tpc":1.15},{"id":"m2","name":"Gravel","tpc":1.35},{"id":"m4","name":"Sand","tpc":1.3},{"id":"m5","name":"Dirt","tpc":1.3},{"id":"d1","name":"Dump fee: fill","tpc":1.2,"kind":"dump"},{"id":"d2","name":"Dump fee: concrete, no rebar","tpc":1.3,"kind":"dump"},{"id":"d3","name":"Dump fee: sod","tpc":1.3,"kind":"dump"},{"id":"d4","name":"Dump fee: mixed loads","tpc":1.3,"kind":"dump"},{"id":"d5","name":"Dump fee: concrete with rebar","tpc":1.3,"kind":"dump"},{"id":"d6","name":"Dump fee: asphalt","tpc":"","kind":"dump"},{"id":"d7","name":"Dump fee: vegetation","tpc":"","kind":"dump"},{"id":"d8","name":"Disposal (Premier, unspecified)","tpc":"","kind":"dump"}],
+ sources:[{"id":"p1","name":"Ada Sand and Gravel","addr":"9498 S Pleasant Vly Rd, Boise, ID 83705","prices":{}},{"id":"p2","name":"Broken Rock","addr":"2500 S Amyx Rd, Boise, ID 83705","prices":{"m1":3.25,"m8":6.25,"m9":13.5,"m3":13.0,"m10":18.0,"m11":3.75,"m12":2.85,"m13":4.2,"m14":20.0,"d1":2.0,"d2":3.0,"d3":3.0},"asof":"2025-12-01"},{"id":"p3","name":"Dirt King","addr":"11500 Joplin Rd, Boise, ID 83714","prices":{}},{"id":"p4","name":"Premier - Boise Pit","addr":"8770 E Blacks Creek Road, Boise, ID 83716","prices":{"m1":3.95,"m8":8.0,"m9":14.0,"m11":4.25,"m6":17.0,"d8":3.25,"x43":4.0},"asof":"2026-05-01","tpc":{"m1":1.52,"m11":1.32,"m8":1.25,"m9":1.21,"m6":1.15,"x43":1.21}},{"id":"p5","name":"Premier - Desert View Pit","addr":"9501 S Pleasant Valley Road, Boise, ID 83705","prices":{"m1":3.35,"m8":6.0,"m9":12.5,"m10":17.5,"m11":4.25,"m13":3.25,"m14":22.0,"m7":45.0,"d8":3.25,"d6":0.0,"x20":65.0,"x21":65.0,"x24":65.0,"x27":11.75,"x31":45.0,"x36":9.0,"x37":7.0,"x39":12.5,"x42":32.0,"x43":3.25,"x44":6.0,"x45":12.0},"asof":"2026-05-01","tpc":{"m1":1.45,"x36":1.5,"m13":1.5,"m11":1.4,"m8":1.31,"x37":1.31,"x39":1.42,"x27":1.13,"m9":1.13,"x24":1.1,"x21":1.2,"x20":1.22,"x43":1.12,"x44":1.12,"x45":1.12,"m10":1.15,"m14":1.24,"x42":1.23,"m7":1.25,"x31":1.29}},{"id":"p6","name":"Premier - Badger Pit","addr":"2215 W Sales Yard Road, Emmett, ID 83617","prices":{"m1":8.5,"m8":10.5,"m9":16.5,"m3":16.5,"m10":16.0,"m11":6.5,"m13":4.0,"m14":35.0,"m6":18.0,"d8":3.25,"x23":12.0,"x26":5.0,"x27":15.5,"x28":22.0,"x30":32.0,"x37":11.0,"x38":11.5,"x40":18.0,"x41":20.0,"x42":32.0,"x43":5.0,"x45":12.0},"asof":"2026-05-01","tpc":{"m13":1.2,"m11":1.32,"m1":1.52,"m8":1.25,"x37":1.25,"x38":1.25,"x27":1.21,"m9":1.21,"x28":1.2,"x30":1.09,"m3":1.32,"x40":1.32,"m6":1.15,"x43":1.21,"x26":1.21,"x45":1.12,"x23":1.25,"m10":1.16,"x41":1.21,"x42":1.36,"m14":1.1}},{"id":"p7","name":"Suncore - Badger","addr":"11836 Pleasant Valley Rd, Kuna ID 83634","prices":{"m1":3.5,"m8":6.75,"m9":12.5,"m3":13.0,"m10":14.25},"asof":"2022-01-01"},{"id":"p8","name":"Suncore - Joplin","addr":"10988 Joplin Rd., Boise ID 83714","prices":{}},{"id":"p9","name":"Premier - Jack's Pit","addr":"9498 S Pleasant Valley Road, Boise, ID 83705","prices":{"m1":3.75,"m9":13.0,"m3":12.5,"m10":17.5,"m11":4.25,"m13":3.25,"m14":22.0,"x26":3.0,"x27":11.75,"x29":20.0,"x37":7.5,"x38":8.0,"x39":10.5,"x40":13.0,"x41":11.0,"x42":32.0,"x43":3.0,"x44":6.0,"x45":12.0},"asof":"2026-05-01","tpc":{"m13":1.5,"m1":1.45,"m11":1.4,"x37":1.31,"x38":1.31,"x39":1.42,"x27":1.13,"m9":1.13,"x29":1.11,"m3":1.22,"x40":1.21,"x43":1.12,"x26":1.26,"x44":1.12,"x45":1.12,"m10":1.15,"x41":1.2,"m14":1.24,"x42":1.23}},{"id":"p10","name":"Premier - Pintail Pit","addr":"26237 Deb Lane, Parma, ID 83660","prices":{"m1":7.0,"m8":9.25,"m9":14.5,"m3":15.0,"m10":14.25,"m11":5.5,"m13":4.0,"m6":15.0,"d8":3.25,"x27":13.75,"x28":20.0,"x30":30.0,"x37":9.5,"x40":17.0,"x41":20.0,"x42":32.0,"x43":5.0},"asof":"2026-05-01","tpc":{"m13":1.2,"m11":1.32,"m1":1.52,"m8":1.24,"x37":1.24,"x27":1.21,"m9":1.21,"x28":1.21,"x30":1.15,"m3":1.32,"x40":1.2,"m6":1.15,"x43":1.21,"m10":1.16,"x41":1.2,"x42":1.36}},{"id":"p11","name":"Premier - Spring Creek Quarry","addr":"5828 Spring Creek Road, Emmett, ID 83617","prices":{"x20":37.0,"x21":37.0,"x22":10.0,"x23":10.0,"x24":37.0},"asof":"2026-05-01","tpc":{"x22":1.25,"x24":1.1,"x21":1.2,"x20":1.22,"x23":1.2}},{"id":"p12","name":"Premier - Church Quarry","addr":"9825 Liberty Road, Sweet, ID 83670","prices":{"m1":10.75,"m8":11.25,"m7":20.0,"x31":20.0,"x32":20.0,"x33":20.0,"x35":20.0},"asof":"2026-05-01","tpc":{"m1":1.52,"m8":1.25,"x33":1.2,"x32":1.23,"x35":1.27,"x31":1.29,"m7":1.31}},{"id":"p13","name":"Premier - Armitage Pit","addr":"999 US-95, Indian Valley, ID 83632","prices":{"m1":8.0,"m8":10.0,"x32":14.5,"x33":12.0,"x34":10.0},"asof":"2026-05-01","tpc":{"m1":1.4,"m8":1.25,"x34":1.1,"x33":1.2,"x32":1.2}},{"id":"p14","name":"Premier - Big Wood Pit","addr":"10590 Highway 75, Bellevue, ID 83313","prices":{"m1":5.0,"m8":7.5,"m9":16.0,"m3":10.0,"m11":8.0,"m14":22.0,"d8":3.25,"x20":130.0,"x21":130.0,"x24":130.0,"x28":17.0,"x37":11.0,"x38":11.0,"x43":6.5},"asof":"2026-05-01","tpc":{"m1":1.4,"m8":1.25,"m11":1.35,"x38":1.25,"x37":1.25,"m9":1.25,"x28":1.2,"m3":1.25,"x24":1.14,"x21":1.2,"x20":1.22,"x43":1.2,"m14":1.21}},{"id":"p15","name":"Premier - Crystal Springs Pit","addr":"2001 River Road, Filer, ID 83328","prices":{"m1":5.0,"m8":11.0,"m9":14.0,"m3":12.0,"m11":6.0,"x43":6.0},"asof":"2026-05-01","tpc":{"m1":1.4,"m11":1.4,"m8":1.3,"m9":1.2,"m3":1.2,"x43":1.2}},{"id":"p16","name":"Premier - Inkom Quarry","addr":"2199 Portneuf Road, Inkom, ID 83245","prices":{"m1":6.0,"m8":10.0,"m9":14.0,"m3":14.0,"m11":8.0,"m7":20.0,"d8":3.25,"x25":240.0},"asof":"2026-05-01","tpc":{"m1":1.45,"m11":1.45,"m8":1.35,"m9":1.25,"m3":1.25,"m7":1.3,"x25":1.5}}],
+ job:'',bd:{mat:'m8',src:'p2',trk:'t2',pct:.95,lines:[{id:'l1',mat:'m8',qty:500,trk:'t2'}]},v:3,
  scen:[
   {id:'s1',name:'Baseline',qty:500,travel:15,load:10,dump:5,wait:5,hours:9,pre:15,end:0,mat:'m2',truck:'t2',pct:.95,matCost:0,n:1},
   {id:'s2',name:'Option 1',qty:500,travel:40,load:15,dump:5,wait:5,hours:9,pre:15,end:0,mat:'m2',truck:'t2',pct:.95,matCost:0,n:1}],
@@ -357,11 +342,12 @@ const nf=(x,d=1)=>ok(x)?x.toLocaleString('en-US',{maximumFractionDigits:d,minimu
 const num=v=>{const x=parseFloat(v);return ok(x)?x:0};
 const truck=id=>S.trucks.find(t=>t.id===id)||S.trucks[0];
 const mat=id=>S.mats.find(m=>m.id===id)||S.mats[0];
-const srcPrice=s=>{const p=S.sources?.find(x=>x.id===s.src)?.prices?.[s.mat];return p!==''&&p!=null&&ok(+p)&&+p>0?+p:null};
+const srcPrice=s=>{const p=S.sources?.find(x=>x.id===s.src)?.prices?.[s.mat];return p!==''&&p!=null&&ok(+p)&&+p>=0?+p:null};
 const nid=p=>p+(++S.n)+Math.random().toString(36).slice(2,6);
 
 function calc(s){
  const t=truck(s.truck)||{gvw:0,tare:0,labor:0,equip:0,markup:0}, m=mat(s.mat)||{tpc:1};
+ const tpc=num(S.sources?.find(x=>x.id===s.src)?.tpc?.[s.mat])||num(m.tpc);
  const mk=S.markupOn?1+num(t.markup)/100:1;
  const trip=2*s.travel+s.load+s.dump+s.wait;
  const lpd=trip>0?s.hours/(trip/60):NaN;
@@ -370,7 +356,7 @@ function calc(s){
  const paid=(s.pre+rh*60+s.end)/60;
  const net=(t.gvw-t.tare)/2000, avg=net*s.pct;
  const lab=t.labor*mk, eq=t.equip*mk, rate=lab+eq;
- const tpd=loads*avg, cpd=m.tpc>0?tpd/m.tpc:NaN;
+ const tpd=loads*avg, cpd=tpc>0?tpd/tpc:NaN;
  const dayCost=paid*rate;
  const perTon=tpd>0?dayCost/tpd:NaN, perCy=cpd>0?dayCost/cpd:NaN;
  const pl=srcPrice(s), mc=pl??num(s.matCost);
@@ -379,8 +365,8 @@ function calc(s){
  const days=cpd>0?Q/(cpd*Math.max(1,s.n)):NaN;
  return {trip,lpd,loads,rh,paid,net,avg,rate,tpd,cpd,dayCost,perTon,perCy,
   labCy:cpd>0?lab*paid/cpd:NaN,eqCy:cpd>0?eq*paid/cpd:NaN,totTon,days,
-  total:perCy*Q,delivered:totTon*m.tpc*Q,tpc:m.tpc,mc,pl,qty:Q,
-  matTot:mc>0?mc*(1+(m.kind==='dump'?0:S.tax)/100)*m.tpc*Q:0, grand:(mc>0?mc*(1+(m.kind==='dump'?0:S.tax)/100)*m.tpc*Q:0)+perCy*Q};
+  total:perCy*Q,delivered:totTon*tpc*Q,tpc,mc,pl,qty:Q,priced:pl!=null||mc>0,
+  matTot:pl!=null||mc>0?mc*(1+(m.kind==='dump'?0:S.tax)/100)*tpc*Q:0, grand:(pl!=null||mc>0?mc*(1+(m.kind==='dump'?0:S.tax)/100)*tpc*Q:0)+perCy*Q};
 }
 
 /* ---------- rendering ---------- */
@@ -468,7 +454,7 @@ function cycBar(s,r){
 function update(){
  const R=S.scen.map(s=>[s,calc(s)]);
  const valid=R.filter(([,r])=>ok(r.grand));
- const pool=valid.some(([,r])=>r.mc>0)?valid.filter(([,r])=>r.mc>0):valid;
+ const pool=valid.some(([,r])=>r.priced)?valid.filter(([,r])=>r.priced):valid;
  const best=pool.length?pool.reduce((a,b)=>b[1].grand<a[1].grand?b:a):null;
  const max=Math.max(...valid.map(([,r])=>r.grand),0);
  R.forEach(([s,r])=>{
@@ -481,7 +467,7 @@ function update(){
   o('cycnote').textContent=r.trip>0?`${nf(r.trip,0)} min cycle · ${nf(r.lpd,1)} loads fit in ${nf(s.hours,1)} hrs, rounded to ${r.loads}`:'Enter cycle times';
   o('perCy').textContent=usd(r.perCy);
   o('total').textContent=usd(r.total,0);
-  o('matTot').textContent=r.mc>0?usd(r.matTot,0):'No price';
+  o('matTot').textContent=r.priced?usd(r.matTot,0):'No price';
   o('grand').textContent=usd(r.grand,0);
   const rows=[
    ['Loads per shift',ok(r.loads)?r.loads:'—'],
@@ -494,7 +480,7 @@ function update(){
    ['Haul cost per ton',usd(r.perTon)],
    ['Labor / equipment per cy',`${usd(r.labCy)} / ${usd(r.eqCy)}`],
    ['Material + trucking per ton',usd(r.totTon)],
-   ['Delivered cost, whole job',r.mc>0?usd(r.delivered,0):'add material cost'],
+   ['Delivered cost, whole job',r.priced?usd(r.delivered,0):'add material cost'],
    ['Days to haul'+(s.n>1?` (${s.n} trucks)`:''),nf(r.days,1)+' days']];
   o('out').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('')+(r.loads<1&&r.trip>0?`<div class="bad"><span>Cycle is longer than the shift: no full loads.</span></div>`:'');
  });
@@ -502,7 +488,7 @@ function update(){
   const b=best&&best[0]===s&&pool.length>1;
   return `<div class="row${b?' best':''}"><span class="nm" title="${esc(s.name)}">${esc(s.name)}</span>
    <div class="track"><div class="fill" style="width:${max>0&&ok(r.grand)?r.grand/max*100:0}%"></div></div>
-   <div class="fig"><span>Material <b>${r.mc>0?usd(r.matTot,0):'—'}</b>${r.mc>0?'':' (no price)'}</span><span>+ Trucking <b>${usd(r.total,0)}</b></span><span>= Total <b>${usd(r.grand,0)}</b></span><span>${nf(r.qty,0)} cy · ${usd(r.grand/r.qty)}/cy delivered · ${nf(r.days,1)} days</span></div></div>`}).join('')
+   <div class="fig"><span>Material <b>${r.priced?usd(r.matTot,0):'—'}</b>${r.priced?'':' (no price)'}</span><span>+ Trucking <b>${usd(r.total,0)}</b></span><span>= Total <b>${usd(r.grand,0)}</b></span><span>${nf(r.qty,0)} cy · ${usd(r.grand/r.qty)}/cy delivered · ${nf(r.days,1)} days</span></div></div>`}).join('')
   +(valid.length>1?`<div class="row tot"><span class="nm">Totals compared</span><p class="note" style="margin:0">Total is material (with tax on material, not dump fees) plus trucking for each scenario's quantity. ${pool.length<valid.length?'Scenarios without a material price are shown but not ranked against priced ones.':''}</p></div>`:'');
  const lead=$('h-cmp'), q=best?nf(best[1].qty,0)+' cy':'';
  if(!best) lead.textContent='Enter cycle times and a truck to see costs';
@@ -622,7 +608,7 @@ function copySummary(){
    ...(s.src?[`  Source: ${S.sources.find(p=>p.id===s.src)?.name||''}${srcPrice(s)!=null?` at ${usd(srcPrice(s))}/ton pre-tax`:''}`]:[]),
    ...(s.route?[`  Route: ${s.route.name}, ${nf(s.route.miles,1)} mi one way`]:[]),
    `  Cycle ${nf(r.trip,0)} min, ${r.loads} loads/shift, ${nf(r.cpd,1)} cy/day`,
-   `  Material ${r.mc>0?usd(r.matTot,0):'not priced'} + trucking ${usd(r.total,0)} = total ${usd(r.grand,0)}`,
+   `  Material ${r.priced?usd(r.matTot,0):'not priced'} + trucking ${usd(r.total,0)} = total ${usd(r.grand,0)}`,
    `  Trucking ${usd(r.perTon)}/ton · ${usd(r.perCy)}/cy · ${nf(r.days,1)} days`+(s.n>1?` with ${s.n} trucks`:''),'');});
  const txt=lines.join('\n');
  navigator.clipboard?.writeText(txt).then(()=>toast('Summary copied'),()=>toast('Copy was blocked by the browser'))??toast('Copy is not available here');
@@ -743,7 +729,8 @@ function showRoute(r){
 
 /* ---------- option builder (price list + routing to each pit) ---------- */
 const mname=id=>mat(id)?.name||'';
-function priceOf(p,mid){ const v=p?.prices?.[mid]; return v!==''&&v!=null&&ok(+v)&&+v>0?+v:null; }
+const asof=p=>{ if(!p?.asof) return ''; const [y,m]=String(p.asof).split('-'); const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]; return M?`${M} ${y}`:String(p.asof); };
+function priceOf(p,mid){ const v=p?.prices?.[mid]; return v!==''&&v!=null&&ok(+v)&&+v>=0?+v:null; }
 function matOpts(sel){
  const priced=m=>S.sources.some(p=>priceOf(p,m.id)!=null);
  const og=(lab,list)=>list.length?`<optgroup label="${lab}">${list.map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.name)}${priced(m)?'':' (no prices)'}</option>`).join('')}</optgroup>`:'';
@@ -761,10 +748,11 @@ function renderBuilder(){
 }
 function renderSrcs(){
  const cols=S.mats;
- $('srch').innerHTML=`<tr><th>Pit</th><th>Address</th><th>Location</th>${cols.map(m=>`<th class="v">${esc(m.name.replace('Dump fee: ','Dump: '))}</th>`).join('')}<th></th></tr>`;
+ $('srch').innerHTML=`<tr><th>Pit</th><th>Address</th><th>Prices as of</th><th>Location</th>${cols.map(m=>`<th class="v">${esc(m.name.replace('Dump fee: ','Dump: '))}</th>`).join('')}<th></th></tr>`;
  $('srcs').innerHTML=S.sources.map(p=>`<tr>
   <td><input aria-label="Pit name" data-src="${esc(p.id)}" data-k="name" value="${esc(p.name)}"></td>
   <td><input aria-label="Address" data-src="${esc(p.id)}" data-k="addr" value="${esc(p.addr)}" style="min-width:16em"></td>
+  <td><input aria-label="Prices as of" type="date" data-src="${esc(p.id)}" data-k="asof" value="${esc(p.asof||'')}" style="min-width:9.5em"></td>
   <td><input aria-label="Location lat, lon" data-src="${esc(p.id)}" data-k="ll" placeholder="found when needed" value="${p.lat!=null?esc(`${(+p.lat).toFixed(5)}, ${(+p.lon).toFixed(5)}`):''}" title="${p.approx?'Approximate: only the area was found. Type exact lat, lon if needed.':''}" style="min-width:11em${p.approx?';border-color:var(--warn)':''}"></td>
   ${cols.map(m=>`<td><input class="pr" aria-label="${esc(p.name)} ${esc(m.name)} price" type="number" min="0" step="any" data-src="${esc(p.id)}" data-k="price" data-mid="${esc(m.id)}" value="${esc(p.prices[m.id]??'')}"></td>`).join('')}
   <td><button class="x" type="button" data-delp="${esc(p.id)}" aria-label="Remove pit">✕</button></td></tr>`).join('');
@@ -812,7 +800,7 @@ async function buildOption(pid,lid,batch){
   const sc={...base,id:nid('s'),name:nm,qty:num(ln.qty),mat:ln.mat,truck:ln.trk,pct:base.pct,src:p.id,matCost:0,travel:Math.round(tm),route:{rid:r.id,name:r.name,miles:rt.miles,truckMin:tm}};
   S.scen.push(sc); renderCards(); renderProd(); renderRoutes(); snap(); showRoute(r);
   const res=calc(sc);
-  busy(false,`Added "${nm}": ${usd(res.perCy)}/cy to haul, ${res.mc>0?usd(res.delivered,0)+' delivered':'no price on file'}.`);
+  busy(false,`Added "${nm}": ${usd(res.perCy)}/cy to haul, ${res.priced?usd(res.delivered,0)+' delivered':'no price on file'}.`);
   if(!batch) $('card-'+sc.id)?.scrollIntoView({block:'start'});
   return sc;
  }catch(e){ busy(false,{t:e.message||'Something went wrong. Check your connection and try again.',err:1}); }
@@ -850,7 +838,7 @@ function lineRows(l){
   const tm=x.dur/60*(1+num(S.rf.allow)/100);
   const r=calc({...base,qty:Q,mat:l.mat,truck:l.trk,pct:base.pct,src:p.id,matCost:0,travel:Math.round(tm)});
   const pr=priceOf(p,l.mat), matT=pr!=null?pr*(1+tax/100)*r.tpc*Q:NaN, truckT=r.perCy*Q;
-  return {p,pr,miles:x.dist/1609.344,tm,matT,truckT,total:(ok(matT)?matT:0)+truckT,priced:pr!=null&&ok(truckT),days:r.days}; }).filter(Boolean);
+  return {p,pr,tpc:r.tpc,miles:x.dist/1609.344,tm,matT,truckT,total:(ok(matT)?matT:0)+truckT,priced:pr!=null&&ok(truckT),days:r.days}; }).filter(Boolean);
  rows.sort((x,y)=>(x.none||0)-(y.none||0)||(y.priced-x.priced)||(x.total-y.total));
  return {l,tax,Q,rows,best:rows.find(x=>x.priced)};
 }
@@ -890,7 +878,7 @@ function renderCompare(fit){
   <div class="key"><span><i style="background:var(--co)"></i>Material${tax?` (incl. ${nf(tax,1)}% tax)`:''}</span><span><i style="background:#58595b"></i>Trucking</span></div>
   ${rows.map(x=>x.none?`<div class="src"><div><h4>${esc(x.p.name)}</h4><p class="meta">No driving route found</p></div><div></div><div></div></div>`:`
   <div class="src${x===best?' best':''}">
-   <div><h4>${esc(x.p.name)}</h4><p class="meta">${x.pr!=null?usd(x.pr)+'/ton':'No price on file'} · ${nf(x.miles,1)} mi · ${nf(x.tm,0)} min${x.p.approx?' · approx. location':''}</p></div>
+   <div><h4>${esc(x.p.name)}</h4><p class="meta">${x.pr!=null?`${x.pr===0?'Free':usd(x.pr)+'/ton'} · ${nf(x.tpc,2)} t/cy${x.p.asof?' · '+asof(x.p):''}`:'No price on file'} · ${nf(x.miles,1)} mi · ${nf(x.tm,0)} min${x.p.approx?' · approx. location':''}</p></div>
    <div class="sbar" role="img" aria-label="Material ${ok(x.matT)?usd(x.matT,0):'not priced'}, trucking ${usd(x.truckT,0)}">${ok(x.matT)?`<span class="m" style="width:${w(x.matT)}%">${lbl(x.matT,w(x.matT))}</span>`:''}<span class="t" style="width:${w(x.truckT)}%">${lbl(x.truckT,w(x.truckT))}</span></div>
    <button type="button" class="x" data-bsrc="${esc(x.p.id)}" data-ln="${esc(l.id)}" aria-label="Add ${esc(x.p.name)} for ${esc(mname(l.mat))} as an option">Add option</button>
    <div class="sfig"><span>Material <b>${ok(x.matT)?usd(x.matT,0):'—'}</b></span><span>+ Trucking <b>${usd(x.truckT,0)}</b></span><span class="tot">= Total <b>${ok(x.matT)?usd(x.total,0):'—'}</b></span>${ok(x.matT)?`<span>${usd(x.total/Q)}/cy</span>`:''}<span>${nf(x.days,1)} days</span></div>
@@ -915,6 +903,11 @@ function start(data){
   d.mats.forEach(m=>{ const e=S.mats.find(x=>String(x.name).toLowerCase()===m.name.toLowerCase()); if(e){ idm[m.id]=e.id; if(!e.kind&&m.kind) e.kind=m.kind; } else { S.mats.push(m); idm[m.id]=m.id; } });
   S.sources=S.sources||d.sources.map(p=>({...p,prices:Object.fromEntries(Object.entries(p.prices).map(([k,v])=>[idm[k]||k,v]))}));
   S.job=S.job||''; S.bd=S.bd||{...d.bd,mat:idm[d.bd.mat]||d.bd.mat}; S.v=2; }
+ if(S.v<3){ const d=DEF(); // May 2026 price list
+  d.mats.forEach(m=>{ const e=S.mats.find(x=>x.id===m.id); if(e) Object.assign(e,{name:m.name,tpc:m.tpc},m.kind?{kind:m.kind}:{}); else S.mats.push(m); });
+  const old=S.sources||[], keep=old.filter(p=>!d.sources.some(q=>q.id===p.id)&&!/^p\d+$/.test(p.id));
+  S.sources=d.sources.map(q=>{ const o=old.find(p=>p.id===q.id); return o&&o.addr===q.addr&&o.lat!=null?{...q,lat:o.lat,lon:o.lon,gname:o.gname,geoq:o.geoq,approx:o.approx}:q; }).concat(keep);
+  S.v=3; }
  S.scen.forEach(x=>{ if(x.qty==null) x.qty=S.qty??500; });
  if(!S.bd.lines?.length) S.bd.lines=[{id:'l1',mat:S.bd.mat||S.mats[0].id,qty:S.qty??500,trk:S.bd.trk||S.trucks[0].id}];
  S.routes=S.routes||[]; S.rf=S.rf||{job:'',pit:'',allow:15,sc:S.scen[0].id};
