@@ -833,7 +833,7 @@ async function comparePits(){
 let plans={};
 function lineRows(l){
  const base=S.scen[0], m=mat(l.mat), tax=m?.kind==='dump'?0:S.tax, Q=num(l.qty);
- const rows=mx.rows.map(x=>{ const p=S.sources.find(q=>q.id===x.id); if(!p) return null;
+ const rows=mx.rows.map(x=>{ const p=S.sources.find(q=>q.id===x.id); if(!p||priceOf(p,l.mat)==null) return null; // pits without a price for this material are left out
   if(x.dur==null) return {p,none:1};
   const tm=x.dur/60*(1+num(S.rf.allow)/100);
   const r=calc({...base,qty:Q,mat:l.mat,truck:l.trk,pct:base.pct,src:p.id,matCost:0,travel:Math.round(tm)});
@@ -873,8 +873,10 @@ function renderCompare(fit){
  } else $('bd-plan').innerHTML='';
  $('bd-out').innerHTML=LS.map(({l,tax,Q,rows,best})=>{
   const max=Math.max(...rows.filter(x=>!x.none).map(x=>x.total),1), w=v=>ok(v)?v/max*100:0, lbl=(v,pc)=>pc>11?usd(v,0):'';
-  return `<section class="mline">${LS.length>1?`<h4 class="mh">${esc(mname(l.mat))}: ${nf(Q,0)} cy, ${esc(truck(l.trk)?.name)}</h4>`:''}
-  ${best?`<p class="lead" style="font-size:19px;margin:8px 0 4px"><b>${esc(best.p.name)}</b> has the lowest total: ${usd(best.total,0)} (material ${usd(best.matT,0)} + trucking ${usd(best.truckT,0)}), ${usd(best.total/Q)} per cy delivered</p>`:`<p class="sub" style="margin:8px 0 4px">No pit has a price on file for ${esc(mname(l.mat))}, so only trucking cost is compared.</p>`}
+  const hd=LS.length>1?`<h4 class="mh">${esc(mname(l.mat))}: ${nf(Q,0)} cy, ${esc(truck(l.trk)?.name)}</h4>`:'';
+  if(!rows.length) return `<section class="mline">${hd}<p class="sub" style="margin:8px 0 4px">No pit has a price on file for ${esc(mname(l.mat))}. Add a price under Pits and prices to compare sources.</p></section>`;
+  return `<section class="mline">${hd}
+  ${best?`<p class="lead" style="font-size:19px;margin:8px 0 4px"><b>${esc(best.p.name)}</b> has the lowest total: ${usd(best.total,0)} (material ${usd(best.matT,0)} + trucking ${usd(best.truckT,0)}), ${usd(best.total/Q)} per cy delivered</p>`:`<p class="sub" style="margin:8px 0 4px">None of the pits that price ${esc(mname(l.mat))} could be reached by road.</p>`}
   <div class="key"><span><i style="background:var(--co)"></i>Material${tax?` (incl. ${nf(tax,1)}% tax)`:''}</span><span><i style="background:#58595b"></i>Trucking</span></div>
   ${rows.map(x=>x.none?`<div class="src"><div><h4>${esc(x.p.name)}</h4><p class="meta">No driving route found</p></div><div></div><div></div></div>`:`
   <div class="src${x===best?' best':''}">
@@ -882,10 +884,10 @@ function renderCompare(fit){
    <div class="sbar" role="img" aria-label="Material ${ok(x.matT)?usd(x.matT,0):'not priced'}, trucking ${usd(x.truckT,0)}">${ok(x.matT)?`<span class="m" style="width:${w(x.matT)}%">${lbl(x.matT,w(x.matT))}</span>`:''}<span class="t" style="width:${w(x.truckT)}%">${lbl(x.truckT,w(x.truckT))}</span></div>
    <button type="button" class="x" data-bsrc="${esc(x.p.id)}" data-ln="${esc(l.id)}" aria-label="Add ${esc(x.p.name)} for ${esc(mname(l.mat))} as an option">Add option</button>
    <div class="sfig"><span>Material <b>${ok(x.matT)?usd(x.matT,0):'—'}</b></span><span>+ Trucking <b>${usd(x.truckT,0)}</b></span><span class="tot">= Total <b>${ok(x.matT)?usd(x.total,0):'—'}</b></span>${ok(x.matT)?`<span>${usd(x.total/Q)}/cy</span>`:''}<span>${nf(x.days,1)} days</span></div>
-  </div>`).join('')}</section>`}).join('')+`<p class="note" style="margin-top:8px">Each material is hauled in its own loads at ${Math.round(S.scen[0].pct*100)}% of truck capacity. Drive times include ${esc(nf(num(S.rf.allow),0))}% extra for a loaded truck.${mx.miss.length?` Couldn't locate: ${esc(mx.miss.join(', '))}.`:''}</p>`;
- if(fit&&map){ const a=mx.a; layer.clearLayers(); const ll=[[a.lat,a.lon]], used=new Set(mix.items.map(x=>x.r.p));
+  </div>`).join('')}</section>`}).join('')+`<p class="note" style="margin-top:8px">Each material is hauled in its own loads at ${Math.round(S.scen[0].pct*100)}% of truck capacity. Drive times include ${esc(nf(num(S.rf.allow),0))}% extra for a loaded truck. Pits without a price for a material aren't listed for it.${mx.miss.length?` Couldn't locate: ${esc(mx.miss.join(', '))}.`:''}</p>`;
+ if(fit&&map){ const a=mx.a; layer.clearLayers(); const ll=[[a.lat,a.lon]], used=new Set(mix.items.map(x=>x.r.p)), shown=new Set(LS.flatMap(L=>L.rows.map(x=>x.p)));
   L.circleMarker([a.lat,a.lon],{radius:9,color:'#fff',weight:2,fillColor:'#231F20',fillOpacity:1}).bindTooltip('Jobsite',{permanent:true,direction:'top',offset:[0,-8]}).addTo(layer);
-  mx.rows.forEach(x=>{ const p=S.sources.find(q=>q.id===x.id); if(!p) return; ll.push([x.g.lat,x.g.lon]); L.circleMarker([x.g.lat,x.g.lon],{radius:7,color:'#fff',weight:2,fillColor:used.has(p)?'#7F1418':'#939598',fillOpacity:1}).bindTooltip(p.name).addTo(layer); });
+  mx.rows.forEach(x=>{ const p=S.sources.find(q=>q.id===x.id); if(!p||!shown.has(p)) return; ll.push([x.g.lat,x.g.lon]); L.circleMarker([x.g.lat,x.g.lon],{radius:7,color:'#fff',weight:2,fillColor:used.has(p)?'#7F1418':'#939598',fillOpacity:1}).bindTooltip(p.name).addTo(layer); });
   map.fitBounds(ll,{padding:[40,40]}); }
 }
 async function addPlan(key){
