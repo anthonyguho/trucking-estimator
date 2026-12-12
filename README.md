@@ -1,4 +1,4 @@
-# Trucking cost estimator
+# Guho Corp trucking cost estimator
 
 A browser-based calculator for hauling cost per ton and per cubic yard, based on the Truck Estimating Worksheet spreadsheet.
 

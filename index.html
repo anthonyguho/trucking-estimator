@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trucking cost estimator</title>
-<meta name="claude:search" content="A hauling cost calculator for trucking estimates. Enter material quantity, travel and load times, shift hours, truck type, material density and load percentage to get cost per ton, cost per cubic yard, days to haul and total cost, and compare a baseline against several options side by side. Has a route finder that looks up drive time between jobsite and pit on an OpenStreetMap map and saves routes. Has an option builder that prices material from a pit price list and ranks pits by delivered cost. Includes an editable truck, material and pit library and a production check against a hired truck rate. Looks like a cobalt-and-white engineering datasheet.">
+<title>Guho Corp trucking estimator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%231240e0'/%3E%3Cpath d='M28 13.5a10 10 0 1 0 2 9.5H20.5v-4.5H32' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Guho Corp's hauling cost calculator for trucking estimates. Enter material quantity, travel and load times, shift hours, truck type, material density and load percentage to get cost per ton, cost per cubic yard, days to haul and total cost, and compare a baseline against several options side by side. Has a route finder that looks up drive time between jobsite and pit on an OpenStreetMap map and saves routes. Has an option builder that prices material from a pit price list and ranks pits by delivered cost. Includes an editable truck, material and pit library and a production check against a hired truck rate. Looks like a cobalt-and-white engineering datasheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -29,6 +30,10 @@ p{margin:0}
 .strip{background:var(--co);color:#fff;padding-block:clamp(18px,2.6vw,32px)}
 .strip .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
 .strip p{color:#d7e0ff;margin-top:8px;max-width:60ch}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:#fff;font:700 20px/1 "Space Grotesk",Inter,sans-serif}
+.brand span{opacity:.75;font-weight:500;font-size:15px;font-family:Inter,sans-serif;border-left:1.5px solid #8ea6ff;padding-left:10px}
+footer .brand{color:var(--ink);margin:0 0 12px}footer .brand span{border-color:var(--line)}
+footer .brand rect{fill:#1240e0}footer .brand path{stroke:#fff}
 .job{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
 .job label{display:grid;gap:4px;font-size:14px;color:#d7e0ff}
 .job input{width:8em;background:#fff;color:#0b0d12;border-color:#fff}
@@ -143,6 +148,7 @@ a{color:var(--co2)}
 <header class="strip band">
  <div class="wrap">
   <div>
+   <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#fff"/><path d="M28 13.5a10 10 0 1 0 2 9.5H20.5v-4.5H32" fill="none" stroke="#1240e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Guho Corp<span>Estimating</span></div>
    <h1>Trucking cost estimator</h1>
    <p>Cost per ton and per cubic yard to haul material, from cycle time, shift length, truck and material. Compare a baseline against options.</p>
   </div>
@@ -264,6 +270,7 @@ a{color:var(--co2)}
 
 <footer class="band">
  <div class="wrap">
+  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#fff"/><path d="M28 13.5a10 10 0 1 0 2 9.5H20.5v-4.5H32" fill="none" stroke="#1240e0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Guho Corp<span>Trucking cost estimator</span></div>
   <p>Starting values come from the Truck Estimating Worksheet. Edits are saved in this browser. Differences from the sheet:</p>
   <ul>
    <li>Each option uses its own truck's rate. In the sheet every option's hourly rate looked up the baseline truck.</li>
@@ -271,6 +278,7 @@ a{color:var(--co2)}
    <li>Route finder drive times come from free OpenStreetMap routing for a car with no traffic, plus the extra-time percentage you set. Travel is rounded to whole minutes and used both ways, as in the sheet.</li>
    <li>Number of trucks only changes days to haul; cost per yard is the same per truck.</li>
   </ul>
+  <p style="margin-top:12px">© 2026 Guho Corp. Estimates are for planning; confirm prices and haul times before bidding.</p>
  </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
@@ -563,7 +571,7 @@ function addOption(){
 }
 
 function copySummary(){
- const lines=[`Trucking estimate — ${nf(S.qty,0)} cy${S.markupOn?' (with truck markup)':''}`,''];
+ const lines=[`Guho Corp trucking estimate — ${nf(S.qty,0)} cy${S.markupOn?' (with truck markup)':''}`,''];
  S.scen.forEach(s=>{const r=calc(s);
   lines.push(`${s.name}: ${truck(s.truck)?.name}, ${mat(s.mat)?.name}, ${Math.round(s.pct*100)}% load`,
    ...(s.src?[`  Source: ${S.sources.find(p=>p.id===s.src)?.name||''}${srcPrice(s)!=null?` at ${usd(srcPrice(s))}/ton pre-tax`:''}`]:[]),
