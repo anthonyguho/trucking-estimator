@@ -347,7 +347,8 @@ function calc(s){
  const days=cpd>0?S.qty/(cpd*Math.max(1,s.n)):NaN;
  return {trip,lpd,loads,rh,paid,net,avg,rate,tpd,cpd,dayCost,perTon,perCy,
   labCy:cpd>0?lab*paid/cpd:NaN,eqCy:cpd>0?eq*paid/cpd:NaN,totTon,days,
-  total:perCy*S.qty,delivered:totTon*m.tpc*S.qty,tpc:m.tpc,mc,pl};
+  total:perCy*S.qty,delivered:totTon*m.tpc*S.qty,tpc:m.tpc,mc,pl,
+  matTot:mc>0?mc*(1+(m.kind==='dump'?0:S.tax)/100)*m.tpc*S.qty:0, grand:(mc>0?mc*(1+(m.kind==='dump'?0:S.tax)/100)*m.tpc*S.qty:0)+perCy*S.qty};
 }
 
 /* ---------- rendering ---------- */
@@ -360,7 +361,7 @@ function renderCards(){
  <article class="card" id="card-${s.id}">
   <div class="chead">
    <input aria-label="Scenario name" id="${s.id}-name" data-s="${s.id}" data-k="name" value="${esc(s.name)}">
-   <span class="tag" data-o="tag" hidden>Lowest haul</span>
+   <span class="tag" data-o="tag" hidden>Lowest total</span>
    <button type="button" data-dup="${s.id}" title="Duplicate">Copy</button>
    ${many?`<button type="button" data-del="${s.id}" title="Remove" aria-label="Remove ${esc(s.name)}">✕</button>`:''}
   </div>
@@ -368,7 +369,9 @@ function renderCards(){
   <div><div class="cyc" data-o="cyc"></div><p class="cycnote" data-o="cycnote"></p></div>
   <div class="big">
    <div><small>Haul cost per cy</small><span class="num" data-o="perCy"></span></div>
-   <div><small>Total to haul</small><span class="num" data-o="total"></span></div>
+   <div><small>Trucking total</small><span class="num" data-o="total"></span></div>
+   <div><small>Material total</small><span class="num" data-o="matTot"></span></div>
+   <div><small>Material + trucking</small><span class="num" data-o="grand"></span></div>
   </div>
   <fieldset><legend>Cycle (minutes)</legend>
    ${F(s,'travel','Travel, job to pit (one way)','min')}
@@ -431,19 +434,22 @@ function cycBar(s,r){
 
 function update(){
  const R=S.scen.map(s=>[s,calc(s)]);
- const valid=R.filter(([,r])=>ok(r.perCy));
- const best=valid.length?valid.reduce((a,b)=>b[1].perCy<a[1].perCy?b:a):null;
- const max=Math.max(...valid.map(([,r])=>r.perCy),0);
+ const valid=R.filter(([,r])=>ok(r.grand));
+ const pool=valid.some(([,r])=>r.mc>0)?valid.filter(([,r])=>r.mc>0):valid;
+ const best=pool.length?pool.reduce((a,b)=>b[1].grand<a[1].grand?b:a):null;
+ const max=Math.max(...valid.map(([,r])=>r.grand),0);
  R.forEach(([s,r])=>{
   const c=$('card-'+s.id); if(!c) return;
   const o=k=>c.querySelector(`[data-o="${k}"]`);
-  const isBest=best&&best[0]===s&&valid.length>1;
+  const isBest=best&&best[0]===s&&pool.length>1;
   c.classList.toggle('best',!!isBest); o('tag').hidden=!isBest;
   o('route').innerHTML=s.route?`Route: <b>${esc(s.route.name)}</b> ${nf(s.route.miles,1)} mi, ${nf(s.route.truckMin,0)} min one way${Math.round(s.route.truckMin)!==s.travel?' (travel since edited)':''} <button type="button" class="lnk" data-show="${esc(s.route.rid)}">Map</button> <button type="button" class="lnk" data-goto="${s.id}">Change</button>`:`No route set. <button type="button" class="lnk" data-goto="${s.id}">Find route</button>`;
   o('cyc').innerHTML=cycBar(s,r);
   o('cycnote').textContent=r.trip>0?`${nf(r.trip,0)} min cycle · ${nf(r.lpd,1)} loads fit in ${nf(s.hours,1)} hrs, rounded to ${r.loads}`:'Enter cycle times';
   o('perCy').textContent=usd(r.perCy);
   o('total').textContent=usd(r.total,0);
+  o('matTot').textContent=r.mc>0?usd(r.matTot,0):'No price';
+  o('grand').textContent=usd(r.grand,0);
   const rows=[
    ['Loads per shift',ok(r.loads)?r.loads:'—'],
    ['Rounded working hours',nf(r.rh,2)+' hrs'],
@@ -460,16 +466,17 @@ function update(){
   o('out').innerHTML=rows.map(([a,b])=>`<div><span>${a}</span><span>${esc(b)}</span></div>`).join('')+(r.loads<1&&r.trip>0?`<div class="bad"><span>Cycle is longer than the shift: no full loads.</span></div>`:'');
  });
  $('cmp').innerHTML=R.map(([s,r])=>{
-  const b=best&&best[0]===s&&valid.length>1;
+  const b=best&&best[0]===s&&pool.length>1;
   return `<div class="row${b?' best':''}"><span class="nm" title="${esc(s.name)}">${esc(s.name)}</span>
-   <div class="track"><div class="fill" style="width:${max>0&&ok(r.perCy)?r.perCy/max*100:0}%"></div></div>
-   <div class="fig"><span><b>${usd(r.perCy)}</b>/cy</span><span><b>${usd(r.total,0)}</b> total</span><span><b>${nf(r.days,1)}</b> days</span><span>${usd(r.perTon)}/ton</span></div></div>`}).join('');
+   <div class="track"><div class="fill" style="width:${max>0&&ok(r.grand)?r.grand/max*100:0}%"></div></div>
+   <div class="fig"><span>Material <b>${r.mc>0?usd(r.matTot,0):'—'}</b>${r.mc>0?'':' (no price)'}</span><span>+ Trucking <b>${usd(r.total,0)}</b></span><span>= Total <b>${usd(r.grand,0)}</b></span><span>${usd(r.grand/S.qty)}/cy delivered · ${nf(r.days,1)} days</span></div></div>`}).join('')
+  +(valid.length>1?`<div class="row tot"><span class="nm">Totals compared</span><p class="note" style="margin:0">Total is material (with tax on material, not dump fees) plus trucking for ${nf(S.qty,0)} cy. ${pool.length<valid.length?'Scenarios without a material price are shown but not ranked against priced ones.':''}</p></div>`:'');
  const lead=$('h-cmp'), q=nf(S.qty,0)+' cy';
  if(!best) lead.textContent='Enter cycle times and a truck to see costs';
- else if(valid.length===1) lead.innerHTML=`${esc(best[0].name)} hauls ${q} for <b>${usd(best[1].total,0)}</b>, ${usd(best[1].perCy)} per cy over ${nf(best[1].days,1)} days`;
+ else if(pool.length===1) lead.innerHTML=`${esc(best[0].name)}: <b>${usd(best[1].grand,0)}</b> for ${q}, material ${usd(best[1].matTot,0)} plus trucking ${usd(best[1].total,0)}`;
  else{
-  const worst=valid.reduce((a,b)=>b[1].perCy>a[1].perCy?b:a);
-  lead.innerHTML=`${esc(best[0].name)} has the lowest haul cost: <b>${usd(best[1].total,0)}</b> to haul ${q}, ${usd(worst[1].total-best[1].total,0)} less than ${esc(worst[0].name)}`;
+  const worst=pool.reduce((a,b)=>b[1].grand>a[1].grand?b:a);
+  lead.innerHTML=`${esc(best[0].name)} has the lowest total: <b>${usd(best[1].grand,0)}</b> for ${q} (material ${usd(best[1].matTot,0)} + trucking ${usd(best[1].total,0)}), ${usd(worst[1].grand-best[1].grand,0)} less than ${esc(worst[0].name)}`;
  }
  S.trucks.forEach(t=>{
   const a=document.querySelector(`[data-tn="${t.id}"]`), b=document.querySelector(`[data-tr="${t.id}"]`);
@@ -577,7 +584,8 @@ function copySummary(){
    ...(s.src?[`  Source: ${S.sources.find(p=>p.id===s.src)?.name||''}${srcPrice(s)!=null?` at ${usd(srcPrice(s))}/ton pre-tax`:''}`]:[]),
    ...(s.route?[`  Route: ${s.route.name}, ${nf(s.route.miles,1)} mi one way`]:[]),
    `  Cycle ${nf(r.trip,0)} min, ${r.loads} loads/shift, ${nf(r.cpd,1)} cy/day`,
-   `  ${usd(r.perTon)}/ton · ${usd(r.perCy)}/cy · total ${usd(r.total,0)} · ${nf(r.days,1)} days`+(s.n>1?` with ${s.n} trucks`:''),'');});
+   `  Material ${r.mc>0?usd(r.matTot,0):'not priced'} + trucking ${usd(r.total,0)} = total ${usd(r.grand,0)}`,
+   `  Trucking ${usd(r.perTon)}/ton · ${usd(r.perCy)}/cy · ${nf(r.days,1)} days`+(s.n>1?` with ${s.n} trucks`:''),'');});
  const txt=lines.join('\n');
  navigator.clipboard?.writeText(txt).then(()=>toast('Summary copied'),()=>toast('Copy was blocked by the browser'))??toast('Copy is not available here');
 }
@@ -793,12 +801,12 @@ async function comparePits(){
    const carMin=dur/60, tm=carMin*(1+num(S.rf.allow)/100);
    const r=calc({...base,mat:bd.mat,truck:bd.trk,pct:bd.pct,src:p.id,matCost:0,travel:Math.round(tm)});
    const pr=priceOf(p,bd.mat), m=mat(bd.mat), matCy=pr!=null?pr*(1+(m?.kind==='dump'?0:S.tax)/100)*r.tpc:NaN;
-   return {p,pr,miles:dist/1609.344,tm,haul:r.perCy,matCy,dl:matCy+r.perCy,total:(matCy+r.perCy)*S.qty,days:r.days}; });
+   return {p,pr,miles:dist/1609.344,tm,haul:r.perCy,matCy,dl:matCy+r.perCy,matT:matCy*S.qty,truckT:r.perCy*S.qty,total:(matCy+r.perCy)*S.qty,days:r.days}; });
   rows.sort((x,y)=>(x.none||0)-(y.none||0)||(ok(y.dl)-ok(x.dl))||(ok(x.dl)?x.dl-y.dl:x.haul-y.haul));
   const best=rows.find(x=>ok(x.dl));
-  $('bd-out').innerHTML=`${best?`<p class="lead" style="font-size:20px;margin-bottom:10px"><b>${esc(best.p.name)}</b> is cheapest delivered: ${usd(best.dl)}/cy, ${usd(best.total,0)} for ${nf(S.qty,0)} cy</p>`:`<p class="sub">No pit has a price on file for ${esc(mname(bd.mat))}; haul cost is shown so you can compare distance.</p>`}
-  <div class="scroll"><table class="ctab"><thead><tr><th>Pit</th><th>$/ton</th><th>Miles</th><th>Min</th><th>Haul /cy</th><th>Material /cy</th><th>Delivered /cy</th><th>Job total</th><th></th></tr></thead><tbody>
-  ${rows.map(x=>x.none?`<tr><td>${esc(x.p.name)}</td><td colspan="7" class="match">No driving route found</td><td></td></tr>`:`<tr class="${x===best?'best':''}"><td>${esc(x.p.name)}${x.p.approx?' <span class="note" title="Located by area only">(approx.)</span>':''}</td><td class="calc">${x.pr!=null?usd(x.pr):'—'}</td><td class="calc">${nf(x.miles,1)}</td><td class="calc">${nf(x.tm,0)}</td><td class="calc">${usd(x.haul)}</td><td class="calc">${usd(x.matCy)}</td><td class="calc dl">${usd(x.dl)}</td><td class="calc">${ok(x.total)?usd(x.total,0):'—'}</td><td><button type="button" class="x" data-bsrc="${esc(x.p.id)}" aria-label="Add ${esc(x.p.name)} as an option">Add</button></td></tr>`).join('')}
+  $('bd-out').innerHTML=`${best?`<p class="lead" style="font-size:20px;margin-bottom:10px"><b>${esc(best.p.name)}</b> is cheapest delivered: ${usd(best.total,0)} for ${nf(S.qty,0)} cy (material ${usd(best.matT,0)} + trucking ${usd(best.truckT,0)}), ${usd(best.dl)}/cy</p>`:`<p class="sub">No pit has a price on file for ${esc(mname(bd.mat))}; haul cost is shown so you can compare distance.</p>`}
+  <div class="scroll"><table class="ctab"><thead><tr><th>Pit</th><th>$/ton</th><th>Miles</th><th>Min</th><th>Delivered /cy</th><th>Material</th><th>Trucking</th><th>Total</th><th></th></tr></thead><tbody>
+  ${rows.map(x=>x.none?`<tr><td>${esc(x.p.name)}</td><td colspan="7" class="match">No driving route found</td><td></td></tr>`:`<tr class="${x===best?'best':''}"><td>${esc(x.p.name)}${x.p.approx?' <span class="note" title="Located by area only">(approx.)</span>':''}</td><td class="calc">${x.pr!=null?usd(x.pr):'—'}</td><td class="calc">${nf(x.miles,1)}</td><td class="calc">${nf(x.tm,0)}</td><td class="calc">${ok(x.dl)?usd(x.dl):'—'}</td><td class="calc">${ok(x.matT)?usd(x.matT,0):'—'}</td><td class="calc">${usd(x.truckT,0)}</td><td class="calc dl">${ok(x.total)?usd(x.total,0):'—'}</td><td><button type="button" class="x" data-bsrc="${esc(x.p.id)}" aria-label="Add ${esc(x.p.name)} as an option">Add</button></td></tr>`).join('')}
   </tbody></table></div>
   <p class="note" style="margin-top:8px">${esc(mname(bd.mat))} with ${esc(truck(bd.trk)?.name)} at ${Math.round(bd.pct*100)}% load. Material includes ${mat(bd.mat)?.kind==='dump'?'no tax (dump fee)':`${nf(S.tax,1)}% sales tax`}; drive times include ${esc(nf(num(S.rf.allow),0))}% extra for a loaded truck.${miss.length?` Couldn't locate: ${esc(miss.join(', '))}.`:''}</p>`;
   if(map){ layer.clearLayers(); const ll=[[a.lat,a.lon]];
