@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trucking cost estimator</title>
-<meta name="claude:search" content="A hauling cost calculator for trucking estimates. Enter material quantity, travel and load times, shift hours, truck type, material density and load percentage to get cost per ton, cost per cubic yard, days to haul and total cost, and compare a baseline against several options side by side. Includes an editable truck and material library and a production check against a hired truck rate. Looks like a cobalt-and-white engineering datasheet.">
+<meta name="claude:search" content="A hauling cost calculator for trucking estimates. Enter material quantity, travel and load times, shift hours, truck type, material density and load percentage to get cost per ton, cost per cubic yard, days to haul and total cost, and compare a baseline against several options side by side. Has a route finder that looks up drive time between jobsite and pit on an OpenStreetMap map and saves routes. Includes an editable truck and material library and a production check against a hired truck rate. Looks like a cobalt-and-white engineering datasheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -102,6 +103,27 @@ footer{font-size:14px;color:var(--soft)}
 footer ul{margin:8px 0 0;padding-left:20px;max-width:80ch}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0d12;color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
+.rt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:20px;margin-top:18px;align-items:start}
+@media(max-width:860px){.rt{grid-template-columns:minmax(0,1fr)}}
+#map{height:clamp(320px,52vh,540px);border-radius:12px;border:1.5px solid var(--line);background:var(--zone);z-index:0}
+#map .msg{padding:24px;color:var(--soft)}
+.panel>label:not(.f){font-size:14px;font-weight:600;margin-top:4px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.pick button{font-size:14px;padding:0 12px}
+.pick button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
+button.pri{background:var(--co);color:#fff;border-color:var(--co);margin-top:6px}
+button.pri:hover{background:#0d33bd}
+.rres{display:grid;gap:10px;border-top:1.5px solid var(--line);padding-top:12px;margin-top:4px}
+.rres .acts button{flex:1 1 auto}
+.match{font-size:14px;color:var(--soft)}
+.match b{color:var(--ink);font-weight:600}
+.err{color:var(--warn);font-size:15px}
+.rtl{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:0}
+.rtl b{color:var(--ink);font-weight:600}
+.lnk{min-height:32px;padding:0 10px;font-size:13px}
+.rtab td input{min-width:10em}
+.rtab .acts{flex-wrap:nowrap}
+a{color:var(--co2)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.fig{grid-column:1}.f{grid-template-columns:minmax(0,1fr) 6.4em 3.2em}}
 </style>
@@ -130,6 +152,31 @@ footer ul{margin:8px 0 0;padding-left:20px;max-width:80ch}
  <div class="wrap verdict">
   <h2 id="h-cmp" class="lead"></h2>
   <div id="cmp" class="cmp"></div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="h-rt" id="route-finder">
+ <div class="wrap">
+  <h2 id="h-rt">Route finder</h2>
+  <p class="sub">Find the drive between the jobsite and the pit with free OpenStreetMap data, then send the travel time to a scenario. Type an address, a place name or coordinates like 47.61, -122.33, or pick a spot on the map.</p>
+  <div class="rt">
+   <div class="panel">
+    <label for="r-job">Jobsite</label>
+    <div class="pick"><input id="r-job" data-rf="job" autocomplete="off" placeholder="Address, place or lat, lon"><button type="button" id="r-pj" aria-pressed="false">Pick on map</button></div>
+    <label for="r-pit">Pit or material source</label>
+    <div class="pick"><input id="r-pit" data-rf="pit" autocomplete="off" placeholder="Address, place or lat, lon"><button type="button" id="r-pp" aria-pressed="false">Pick on map</button></div>
+    <label class="f" for="r-allow"><span>Extra time for a loaded truck</span><input id="r-allow" data-rf="allow" type="number" min="0" step="any"><span>%</span></label>
+    <label class="f w" for="r-sc"><span>Use in scenario</span><select id="r-sc" data-rf="sc"></select></label>
+    <button type="button" id="r-go" class="pri">Find route</button>
+    <div id="r-res" aria-live="polite"></div>
+   </div>
+   <div><div id="map"></div><p class="sub" style="font-size:13px;margin-top:6px">Map data © OpenStreetMap contributors. Routing by OSRM. Drive times are for a car with no traffic; the extra-time percentage covers a loaded truck.</p></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+   <h3>Saved routes</h3>
+   <div class="scroll"><table class="rtab"><thead><tr><th>Name</th><th>Jobsite → pit</th><th>Miles</th><th>Car min</th><th>Truck min</th><th>Saved</th><th></th></tr></thead><tbody id="routes"></tbody></table></div>
+   <p id="r-empty" class="sub">No saved routes yet. Find a route and choose "Use in scenario" or "Save route".</p>
+  </div>
  </div>
 </section>
 
@@ -180,12 +227,14 @@ footer ul{margin:8px 0 0;padding-left:20px;max-width:80ch}
   <ul>
    <li>Each option uses its own truck's rate. In the sheet every option's hourly rate looked up the baseline truck.</li>
    <li>Labor and equipment $/cy use the selected truck's rates; the sheet's equipment lookup range skipped the first truck.</li>
+   <li>Route finder drive times come from free OpenStreetMap routing for a car with no traffic, plus the extra-time percentage you set. Travel is rounded to whole minutes and used both ways, as in the sheet.</li>
    <li>Number of trucks only changes days to haul; cost per yard is the same per truck.</li>
   </ul>
  </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const KEY='trucking-estimator-v1';
@@ -201,7 +250,8 @@ const DEF=()=>({
  scen:[
   {id:'s1',name:'Baseline',travel:15,load:10,dump:5,wait:5,hours:9,pre:15,end:0,mat:'m2',truck:'t2',pct:.95,matCost:0,n:1},
   {id:'s2',name:'Option 1',travel:40,load:15,dump:5,wait:5,hours:9,pre:15,end:0,mat:'m2',truck:'t2',pct:.95,matCost:0,n:1}],
- prod:{hours:9,loads:6,tpl:24,mat:'m2',rate:135,cmp:'s1'}
+ prod:{hours:9,loads:6,tpl:24,mat:'m2',rate:135,cmp:'s1'},
+ routes:[],rf:{job:'',pit:'',allow:15,sc:'s1'}
 });
 let S, hist=[], last='';
 const $=id=>document.getElementById(id);
@@ -248,6 +298,7 @@ function renderCards(){
    <button type="button" data-dup="${s.id}" title="Duplicate">Copy</button>
    ${many?`<button type="button" data-del="${s.id}" title="Remove" aria-label="Remove ${esc(s.name)}">✕</button>`:''}
   </div>
+  <p class="rtl" data-o="route"></p>
   <div><div class="cyc" data-o="cyc"></div><p class="cycnote" data-o="cycnote"></p></div>
   <div class="big">
    <div><small>Haul cost per cy</small><span class="num" data-o="perCy"></span></div>
@@ -273,6 +324,8 @@ function renderCards(){
   </fieldset>
   <div class="out" data-o="out"></div>
  </article>`).join('');
+ const rs=$('r-sc'); if(!S.scen.some(s=>s.id===S.rf.sc)) S.rf.sc=S.scen[0].id;
+ rs.innerHTML=S.scen.map(s=>`<option value="${esc(s.id)}"${s.id===S.rf.sc?' selected':''}>${esc(s.name)}</option>`).join('');
  update();
 }
 
@@ -317,6 +370,7 @@ function update(){
   const o=k=>c.querySelector(`[data-o="${k}"]`);
   const isBest=best&&best[0]===s&&valid.length>1;
   c.classList.toggle('best',!!isBest); o('tag').hidden=!isBest;
+  o('route').innerHTML=s.route?`Route: <b>${esc(s.route.name)}</b> ${nf(s.route.miles,1)} mi, ${nf(s.route.truckMin,0)} min one way${Math.round(s.route.truckMin)!==s.travel?' (travel since edited)':''} <button type="button" class="lnk" data-show="${esc(s.route.rid)}">Map</button> <button type="button" class="lnk" data-goto="${s.id}">Change</button>`:`No route set. <button type="button" class="lnk" data-goto="${s.id}">Find route</button>`;
   o('cyc').innerHTML=cycBar(s,r);
   o('cycnote').textContent=r.trip>0?`${nf(r.trip,0)} min cycle · ${nf(r.lpd,1)} loads fit in ${nf(s.hours,1)} hrs, rounded to ${r.loads}`:'Enter cycle times';
   o('perCy').textContent=usd(r.perCy);
@@ -376,6 +430,8 @@ function updateProd(){
 }
 
 function renderAll(){
+ $('r-job').value=S.rf.job; $('r-pit').value=S.rf.pit; $('r-allow').value=S.rf.allow;
+ renderRoutes();
  $('g-qty').value=S.qty; $('g-tax').value=S.tax; $('g-mk').checked=!!S.markupOn;
  renderLib(); renderProd(); renderCards();
 }
@@ -394,6 +450,8 @@ function onInput(e){
  else if(el.dataset.s){ const s=S.scen.find(x=>x.id===el.dataset.s); if(s) s[k]=val; if(k==='name') renderProdSoon(); }
  else if(el.dataset.t){ const t=S.trucks.find(x=>x.id===el.dataset.t); if(t) t[k]=val; }
  else if(el.dataset.m){ const m=S.mats.find(x=>x.id===el.dataset.m); if(m) m[k]=val; }
+ else if(el.dataset.rf){ S.rf[el.dataset.rf]=el.type==='number'?num(v):v; if(el.dataset.rf==='allow'||el.dataset.rf==='sc') renderRes(); save(); return; }
+ else if(el.dataset.r){ const r=S.routes.find(x=>x.id===el.dataset.r); if(r) r.name=v; S.scen.forEach(s=>{if(s.route?.rid===el.dataset.r) s.route.name=v}); update(); return; }
  else if(el.dataset.p){ S.prod[el.dataset.p]=el.tagName==='SELECT'?v:num(v); }
  else return;
  update();
@@ -414,6 +472,10 @@ function onClick(e){
  if(d.del){ S.scen=S.scen.filter(s=>s.id!==d.del); if(S.prod.cmp===d.del) S.prod.cmp=S.scen[0].id; renderCards(); renderProd(); snap(); toast('Scenario removed — Undo to restore'); }
  else if(d.dup){ const s=S.scen.find(x=>x.id===d.dup), c={...s,id:nid('s'),name:s.name+' copy'}; S.scen.splice(S.scen.indexOf(s)+1,0,c); renderCards(); renderProd(); snap(); $(c.id+'-name').focus(); }
  else if(d.delt){ S.trucks=S.trucks.filter(t=>t.id!==d.delt); S.scen.forEach(s=>{if(s.truck===d.delt) s.truck=S.trucks[0].id}); renderAll(); snap(); toast('Truck removed — Undo to restore'); }
+ else if(d.show){ const r=S.routes.find(x=>x.id===d.show); if(r){ showRoute(r); $('route-finder').scrollIntoView({block:'start'}); } }
+ else if(d.goto){ S.rf.sc=d.goto; $('r-sc').value=d.goto; $('route-finder').scrollIntoView({block:'start'}); $('r-job').focus({preventScroll:true}); }
+ else if(d.use){ const r=S.routes.find(x=>x.id===d.use); if(r) applyRoute(r); }
+ else if(d.delr){ S.routes=S.routes.filter(r=>r.id!==d.delr); renderRoutes(); snap(); toast('Route removed — Undo to restore'); }
  else if(d.delm){ S.mats=S.mats.filter(m=>m.id!==d.delm); S.scen.forEach(s=>{if(s.mat===d.delm) s.mat=S.mats[0].id}); if(S.prod.mat===d.delm) S.prod.mat=S.mats[0].id; renderAll(); snap(); toast('Material removed — Undo to restore'); }
 }
 
@@ -428,16 +490,131 @@ function copySummary(){
  const lines=[`Trucking estimate — ${nf(S.qty,0)} cy${S.markupOn?' (with truck markup)':''}`,''];
  S.scen.forEach(s=>{const r=calc(s);
   lines.push(`${s.name}: ${truck(s.truck)?.name}, ${mat(s.mat)?.name}, ${Math.round(s.pct*100)}% load`,
+   ...(s.route?[`  Route: ${s.route.name}, ${nf(s.route.miles,1)} mi one way`]:[]),
    `  Cycle ${nf(r.trip,0)} min, ${r.loads} loads/shift, ${nf(r.cpd,1)} cy/day`,
    `  ${usd(r.perTon)}/ton · ${usd(r.perCy)}/cy · total ${usd(r.total,0)} · ${nf(r.days,1)} days`+(s.n>1?` with ${s.n} trucks`:''),'');});
  const txt=lines.join('\n');
  navigator.clipboard?.writeText(txt).then(()=>toast('Summary copied'),()=>toast('Copy was blocked by the browser'))??toast('Copy is not available here');
 }
 
+/* ---------- route finder (OpenStreetMap: Nominatim + OSRM) ---------- */
+let map=null, layer=null, pick=null, cur=null, lastGeo=0;
+const geoCache={};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const short=t=>String(t||'').split(',').slice(0,2).join(',').trim();
+const gmaps=r=>`https://www.google.com/maps/dir/?api=1&origin=${r.a.lat},${r.a.lon}&destination=${r.b.lat},${r.b.lon}&travelmode=driving`;
+const truckMin=r=>r.carMin*(1+num(S.rf.allow)/100);
+
+async function geo(q){
+ q=q.trim(); if(!q) throw new Error('Enter both a jobsite and a pit.');
+ const m=q.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
+ if(m){ const lat=+m[1], lon=+m[2]; if(Math.abs(lat)>90||Math.abs(lon)>180) throw new Error(`"${q}" isn't a valid latitude, longitude.`); return {lat,lon,name:`${lat.toFixed(5)}, ${lon.toFixed(5)}`}; }
+ if(geoCache[q]) return geoCache[q];
+ const wait=lastGeo+1100-Date.now(); if(wait>0) await sleep(wait); // Nominatim allows 1 request per second
+ lastGeo=Date.now();
+ const res=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q));
+ if(!res.ok) throw new Error('The address lookup service is busy. Try again in a minute.');
+ const j=await res.json();
+ if(!j.length) throw new Error(`Couldn't find "${q}". Try a fuller address with city and state, or pick the spot on the map.`);
+ return geoCache[q]={lat:+j[0].lat,lon:+j[0].lon,name:String(j[0].display_name)};
+}
+
+async function findRoute(){
+ const box=$('r-res'), btn=$('r-go');
+ btn.disabled=true; btn.textContent='Finding route…'; box.innerHTML='<p class="match">Looking up addresses…</p>';
+ try{
+  const a=await geo($('r-job').value), b=await geo($('r-pit').value);
+  marks(a,b);
+  box.innerHTML='<p class="match">Finding the driving route…</p>';
+  const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson`);
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok||j.code!=='Ok'||!j.routes?.length) throw new Error(j.code==='NoRoute'?'No driving route was found between these points.':'The routing service is busy. Try again in a minute.');
+  const rt=j.routes[0];
+  cur={job:$('r-job').value.trim(),pit:$('r-pit').value.trim(),a,b,
+   miles:rt.distance/1609.344,carMin:rt.duration/60,
+   path:rt.geometry.coordinates.map(([x,y])=>[+y.toFixed(5),+x.toFixed(5)])};
+  showRoute(cur); renderRes();
+ }catch(e){ box.innerHTML=`<p class="err">${esc(e.message||'Something went wrong. Check your connection and try again.')}</p>`; }
+ finally{ btn.disabled=false; btn.textContent='Find route'; }
+}
+
+function renderRes(){
+ if(!cur) return;
+ const sc=S.scen.find(s=>s.id===S.rf.sc)||S.scen[0], tm=Math.round(truckMin(cur));
+ $('r-res').innerHTML=`<div class="rres">
+  <div class="big"><div><small>Truck travel, one way</small><span class="num">${tm} min</span></div><div><small>Distance</small><span class="num">${nf(cur.miles,1)} mi</span></div></div>
+  <p class="match">Car drive time ${nf(cur.carMin,1)} min, plus ${esc(nf(num(S.rf.allow),0))}% for the truck.</p>
+  <p class="match">From <b>${esc(cur.a.name)}</b></p>
+  <p class="match">To <b>${esc(cur.b.name)}</b></p>
+  <p class="match"><a href="${gmaps(cur)}" target="_blank" rel="noopener">Check this route in Google Maps</a></p>
+  <div class="acts"><button type="button" class="pri" id="r-use">Use ${tm} min in ${esc(sc.name)}</button><button type="button" id="r-save">Save route</button></div>
+ </div>`;
+ $('r-use').onclick=()=>applyRoute(saveRoute(true));
+ $('r-save').onclick=()=>{ saveRoute(); toast('Route saved'); };
+}
+
+function saveRoute(quiet){
+ const same=S.routes.find(r=>r.a.lat===cur.a.lat&&r.a.lon===cur.a.lon&&r.b.lat===cur.b.lat&&r.b.lon===cur.b.lon);
+ if(same){ same.allow=num(S.rf.allow); renderRoutes(); return same; }
+ const d=new Date();
+ const r={...cur,id:nid('r'),name:`${short(cur.job)} to ${short(cur.pit)}`,allow:num(S.rf.allow),
+  saved:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+ S.routes.unshift(r); renderRoutes(); if(!quiet) snap(); return r;
+}
+
+function applyRoute(r){
+ const s=S.scen.find(x=>x.id===S.rf.sc)||S.scen[0];
+ const tm=r.carMin*(1+num(r.allow??S.rf.allow)/100);
+ s.travel=Math.round(tm);
+ s.route={rid:r.id,name:r.name,miles:r.miles,truckMin:tm};
+ renderCards(); renderProd(); snap(); showRoute(r);
+ toast(`${s.name}: travel set to ${s.travel} min`);
+}
+
+function renderRoutes(){
+ $('r-empty').hidden=S.routes.length>0;
+ $('routes').innerHTML=S.routes.map(r=>{const tm=r.carMin*(1+num(r.allow)/100);return `<tr>
+  <td><input aria-label="Route name" data-r="${esc(r.id)}" data-k="name" value="${esc(r.name)}"></td>
+  <td style="font-size:14px">${esc(r.job)} → ${esc(r.pit)}</td>
+  <td class="calc">${nf(r.miles,1)}</td><td class="calc">${nf(r.carMin,0)}</td><td class="calc">${nf(tm,0)} <span class="match">(+${esc(nf(num(r.allow),0))}%)</span></td>
+  <td class="calc">${esc(r.saved)}</td>
+  <td><div class="acts"><button type="button" class="x" data-show="${esc(r.id)}">Map</button><button type="button" class="x" data-use="${esc(r.id)}">Use</button><button type="button" class="x" data-delr="${esc(r.id)}" aria-label="Remove route">✕</button></div></td></tr>`}).join('');
+}
+
+function initMap(){
+ if(!window.L){ $('map').innerHTML='<p class="msg">The map couldn\'t load. Route lookups still work.</p>'; return; }
+ map=L.map('map',{scrollWheelZoom:false}).setView([39.5,-98.35],4);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+ layer=L.layerGroup().addTo(map);
+ map.on('click',e=>{
+  if(!pick) return;
+  const v=`${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`, id=pick==='job'?'r-job':'r-pit';
+  $(id).value=v; S.rf[pick]=v; save();
+  L.circleMarker(e.latlng,{radius:8,color:'#fff',weight:2,fillColor:pick==='job'?'#0b0d12':'#1240e0',fillOpacity:1}).addTo(layer);
+  setPick(null);
+ });
+}
+function setPick(w){
+ pick=pick===w?null:w;
+ [['r-pj','job'],['r-pp','pit']].forEach(([id,k])=>{ $(id).setAttribute('aria-pressed',pick===k); $(id).textContent=pick===k?'Click the map…':'Pick on map'; });
+ if(map) map.getContainer().style.cursor=pick?'crosshair':'';
+}
+function marks(a,b){
+ if(!map) return; layer.clearLayers();
+ [[a,'Jobsite','#0b0d12'],[b,'Pit','#1240e0']].forEach(([p,t,c])=>L.circleMarker([p.lat,p.lon],{radius:9,color:'#fff',weight:2,fillColor:c,fillOpacity:1}).bindTooltip(t,{permanent:true,direction:'top',offset:[0,-8]}).addTo(layer));
+}
+function showRoute(r){
+ if(!map||!r) return;
+ marks(r.a,r.b);
+ const line=L.polyline(r.path,{color:'#1240e0',weight:5,opacity:.85}).addTo(layer);
+ map.fitBounds(line.getBounds(),{padding:[40,40]});
+}
+
 function start(data){
  let saved=null; try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  S=data?.state||saved||DEF();
  if(!S.scen?.length||!S.trucks?.length||!S.mats?.length) S=DEF();
+ S.routes=S.routes||[]; S.rf=S.rf||{job:'',pit:'',allow:15,sc:S.scen[0].id};
  last=JSON.stringify(S);
  document.addEventListener('input',onInput);
  document.addEventListener('change',onChange);
@@ -450,7 +627,12 @@ function start(data){
  $('b-addt').onclick=()=>{S.trucks.push({id:nid('t'),name:'New truck',gvw:0,tare:0,labor:0,equip:0,markup:0}); renderLib(); update(); renderCards(); snap();};
  $('b-addm').onclick=()=>{S.mats.push({id:nid('m'),name:'New material',tpc:1}); renderLib(); renderCards(); renderProd(); snap();};
  window.claude?.hot?.snapshot?.(()=>({state:S}));
+ initMap();
+ $('r-go').onclick=findRoute;
+ $('r-pj').onclick=()=>setPick('job'); $('r-pp').onclick=()=>setPick('pit');
+ ['r-job','r-pit'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findRoute();}}));
  renderAll(); $('b-undo').disabled=true;
+ const withRoute=S.scen.find(s=>s.route&&S.routes.some(r=>r.id===s.route.rid)); if(withRoute) showRoute(S.routes.find(r=>r.id===withRoute.route.rid));
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
