@@ -134,6 +134,21 @@ button.pri:hover{background:#5f0f12}
 a{color:var(--co2)}
 .bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px;margin-top:18px;align-items:start}
 @media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}}
+.bform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px 16px;align-items:end;margin-top:16px}
+.fld{display:grid;gap:6px;font-size:14px;font-weight:600}
+.fld.wide{grid-column:span 2}@media(max-width:600px){.fld.wide{grid-column:auto}}
+.bform .pri{margin:0}
+.src{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.src:last-of-type{border-bottom:0}
+.src h4{margin:0;font-size:16px}.src .meta{font-size:13px;color:var(--soft)}
+.sbar{display:flex;height:30px;border-radius:5px;overflow:hidden;background:var(--zone)}
+.sbar span{display:flex;align-items:center;padding-inline:8px;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.sbar .m{background:var(--co)}.sbar .t{background:#58595b}
+.sfig{grid-column:2;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;color:var(--soft)}
+.sfig b{color:var(--ink)}.src.best .sfig .tot b{color:var(--co2)}
+.src.best h4::after{content:"Lowest total";margin-left:8px;font-size:12px;font-weight:600;color:#fff;background:var(--co);border-radius:999px;padding:2px 8px;vertical-align:2px}
+.key{display:flex;gap:16px;font-size:13px;color:var(--soft);margin:6px 0 4px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:700px){.src{grid-template-columns:minmax(0,1fr) auto}.src .sbar,.sfig{grid-column:1/-1}}
 .ctab td,.ctab th{white-space:nowrap;padding-inline:6px}.ctab td:first-child{white-space:normal;min-width:9em}
 .ctab tr.best td{background:var(--zone)}
 .ctab tr.best td:first-child{box-shadow:inset 4px 0 var(--co)}
@@ -171,24 +186,19 @@ a{color:var(--co2)}
 <section class="band zone" aria-labelledby="h-b" id="builder">
  <div class="wrap">
   <h2 id="h-b">Build an option</h2>
-  <p class="sub">Pick the quantity, material, pit and truck. The app finds the drive from the jobsite, takes the price and conversion from the aggregate price list, and adds the option to the scenarios. Loading, dumping, waiting and shift times come from the Baseline.</p>
-  <div class="bgrid">
-   <div class="panel">
-    <label for="g-job">Jobsite</label>
-    <input id="g-job" data-g="job" autocomplete="off" placeholder="Address, place or lat, lon">
-    <label class="f" for="g-qty"><span>Quantity</span><input id="g-qty" type="number" min="0" step="any" data-g="qty"><span>cy</span></label>
-    <label class="f w" for="bd-mat"><span>Material or dump fee</span><select id="bd-mat" data-bd="mat"></select></label>
-    <label class="f w" for="bd-src"><span>Pit or source</span><select id="bd-src" data-bd="src"></select></label>
-    <label class="f w" for="bd-trk"><span>Truck</span><select id="bd-trk" data-bd="trk"></select></label>
-    <label class="f w" for="bd-pct"><span>Load to capacity</span><select id="bd-pct" data-bd="pct"></select></label>
-    <div class="acts"><button type="button" class="pri" id="bd-go">Calculate option</button><button type="button" id="bd-cmp" style="margin-top:6px">Compare all pits</button></div>
-    <p id="bd-msg" class="match" aria-live="polite"></p>
-    <p class="note">Prices are pre-tax, from the Agg Pricing list updated 01/01/2022. Check current prices with the pit. Sales tax is added to material, not to dump fees.</p>
-   </div>
-   <div class="panel">
-    <h3 id="bd-h">Delivered cost by pit</h3>
-    <div id="bd-out"><p class="sub">Enter the jobsite and choose "Compare all pits" to rank every source by material plus trucking cost.</p></div>
-   </div>
+  <p class="sub">Choose the material, quantity and truck. Every pit is compared by material cost plus trucking cost from the jobsite. Loading, dumping, waiting and shift times come from the Baseline.</p>
+  <div class="panel bform">
+   <label class="fld" for="bd-mat"><span>1. Material</span><select id="bd-mat" data-bd="mat"></select></label>
+   <label class="fld" for="g-qty"><span>2. Quantity (cy)</span><input id="g-qty" type="number" min="0" step="any" data-g="qty"></label>
+   <label class="fld" for="bd-trk"><span>3. Truck</span><select id="bd-trk" data-bd="trk"></select></label>
+   <label class="fld wide" for="g-job"><span>Jobsite, for drive times</span><input id="g-job" data-g="job" autocomplete="off" placeholder="Address, place or lat, lon"></label>
+   <button type="button" class="pri" id="bd-cmp">Compare sources</button>
+  </div>
+  <p id="bd-msg" class="match" aria-live="polite" style="margin-top:8px"></p>
+  <div class="panel" style="margin-top:12px">
+   <h3 id="bd-h">Cost by source</h3>
+   <div id="bd-out"><p class="sub">Enter the jobsite and choose "Compare sources" to see material, trucking and total cost from every pit.</p></div>
+   <p class="note" style="margin-top:10px">Prices are pre-tax, from the Agg Pricing list updated 01/01/2022. Check current prices with the pit. Sales tax is added to material, not to dump fees.</p>
   </div>
  </div>
 </section>
@@ -493,6 +503,7 @@ function update(){
   if(b) b.textContent=usd(t.labor+t.equip)+(S.markupOn?` → ${usd((t.labor+t.equip)*(1+t.markup/100))}`:'');
  });
  updateProd();
+ renderCompare();
  save();
 }
 
@@ -533,8 +544,9 @@ function onInput(e){
  const el=e.target, k=el.dataset.k, v=el.type==='checkbox'?el.checked:el.value;
  const isNum=el.type==='number'||k==='pct';
  const val=isNum?num(v):v;
- if(el.dataset.g){ S[el.dataset.g]=el.type==='checkbox'?el.checked:el.type==='number'?num(v):v; if(el.dataset.g==='job'){ save(); return; } }
- else if(el.dataset.bd){ S.bd[el.dataset.bd]=el.dataset.bd==='pct'?num(v):v; if(el.dataset.bd==='mat') renderBuilder(); save(); return; }
+ if(el.dataset.g){ S[el.dataset.g]=el.type==='checkbox'?el.checked:el.type==='number'?num(v):v; if(el.dataset.g==='job'){ save(); return; }
+ if(el.dataset.g==='qty'||el.dataset.g==='tax'){ renderBuilder(); renderCompare(); } }
+ else if(el.dataset.bd){ S.bd[el.dataset.bd]=el.dataset.bd==='pct'?num(v):v; renderBuilder(); renderCompare(); save(); return; }
  else if(el.dataset.src){ const p=S.sources.find(x=>x.id===el.dataset.src); if(!p) return; const k=el.dataset.k;
   if(k==='price'){ if(v==='') delete p.prices[el.dataset.mid]; else p.prices[el.dataset.mid]=num(v); }
   else if(k==='ll'){ const m=v.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/); if(m){ p.lat=+m[1]; p.lon=+m[2]; p.geoq=p.addr; p.approx=false; } else if(!v.trim()){ delete p.lat; delete p.lon; } }
@@ -723,10 +735,9 @@ function renderBuilder(){
  const priced=m=>S.sources.some(p=>priceOf(p,m.id)!=null);
  const og=(lab,list)=>list.length?`<optgroup label="${lab}">${list.map(m=>`<option value="${esc(m.id)}"${m.id===bd.mat?' selected':''}>${esc(m.name)}${priced(m)?'':' (no prices)'}</option>`).join('')}</optgroup>`:'';
  $('bd-mat').innerHTML=og('Materials',S.mats.filter(m=>m.kind!=='dump'))+og('Dump fees',S.mats.filter(m=>m.kind==='dump'));
- $('bd-src').innerHTML=srt.map(p=>{const pr=priceOf(p,bd.mat);return `<option value="${esc(p.id)}"${p.id===bd.src?' selected':''}>${esc(p.name)} — ${pr!=null?usd(pr)+'/ton':'no price'}</option>`}).join('');
+/*src*/ void srt.map(p=>{const pr=priceOf(p,bd.mat);return `<option value="${esc(p.id)}"${p.id===bd.src?' selected':''}>${esc(p.name)} — ${pr!=null?usd(pr)+'/ton':'no price'}</option>`}).join('');
  $('bd-trk').innerHTML=S.trucks.map(t=>`<option value="${esc(t.id)}"${t.id===bd.trk?' selected':''}>${esc(t.name)}</option>`).join('');
- $('bd-pct').innerHTML=PCTS.map(x=>`<option value="${x}"${Math.abs(x-bd.pct)<1e-9?' selected':''}>${Math.round(x*100)}%</option>`).join('');
- $('bd-h').textContent=`Delivered cost by pit: ${mname(bd.mat)}`;
+ $('bd-h').textContent=`Cost by source: ${nf(S.qty,0)} cy of ${mname(bd.mat)}`;
 }
 function renderSrcs(){
  const cols=S.mats;
@@ -768,7 +779,7 @@ function keepRoute(a,b,p,rt){
   name:`${short(S.job)} to ${p.name}`,allow:num(S.rf.allow),saved:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
  S.routes.unshift(r); return r;
 }
-const busy=(on,msg)=>{ $('bd-go').disabled=$('bd-cmp').disabled=on; $('bd-msg').className=msg&&msg.err?'err':'match'; $('bd-msg').textContent=msg?.t||msg||''; };
+const busy=(on,msg)=>{ $('bd-cmp').disabled=on; $('bd-msg').className=msg&&msg.err?'err':'match'; $('bd-msg').textContent=msg?.t||msg||''; };
 async function buildOption(pid){
  const p=S.sources.find(x=>x.id===pid); if(!p) return busy(false,{t:'Choose a pit.',err:1});
  try{
@@ -793,8 +804,9 @@ async function routeScenario(s){
   renderCards(); renderRoutes(); snap(); toast(`${s.name}: travel set to ${s.travel} min`);
  }catch(e){ toast(e.message||'Routing failed'); }
 }
+let mx=null; // cached drive times from the jobsite to every pit
 async function comparePits(){
- const bd=S.bd, list=S.sources.filter(p=>p.addr?.trim()||p.lat!=null);
+ const list=S.sources.filter(p=>p.addr?.trim()||p.lat!=null);
  try{
   busy(true,'Finding the jobsite…'); const a=await jobLoc();
   const pts=[], miss=[];
@@ -804,26 +816,37 @@ async function comparePits(){
   const res=await fetch(`https://router.project-osrm.org/table/v1/driving/${[a,...pts.map(x=>x[1])].map(x=>`${x.lon},${x.lat}`).join(';')}?sources=0&annotations=duration,distance`);
   const j=await res.json().catch(()=>({}));
   if(!res.ok||j.code!=='Ok') throw new Error('The routing service is busy. Try again in a minute.');
-  const base=S.scen[0];
-  const rows=pts.map(([p],i)=>{ const dur=j.durations[0][i+1], dist=j.distances?.[0]?.[i+1];
-   if(dur==null) return {p,none:1};
-   const carMin=dur/60, tm=carMin*(1+num(S.rf.allow)/100);
-   const r=calc({...base,mat:bd.mat,truck:bd.trk,pct:bd.pct,src:p.id,matCost:0,travel:Math.round(tm)});
-   const pr=priceOf(p,bd.mat), m=mat(bd.mat), matCy=pr!=null?pr*(1+(m?.kind==='dump'?0:S.tax)/100)*r.tpc:NaN;
-   return {p,pr,miles:dist/1609.344,tm,haul:r.perCy,matCy,dl:matCy+r.perCy,matT:matCy*S.qty,truckT:r.perCy*S.qty,total:(matCy+r.perCy)*S.qty,days:r.days}; });
-  rows.sort((x,y)=>(x.none||0)-(y.none||0)||(ok(y.dl)-ok(x.dl))||(ok(x.dl)?x.dl-y.dl:x.haul-y.haul));
-  const best=rows.find(x=>ok(x.dl));
-  $('bd-out').innerHTML=`${best?`<p class="lead" style="font-size:20px;margin-bottom:10px"><b>${esc(best.p.name)}</b> is cheapest delivered: ${usd(best.total,0)} for ${nf(S.qty,0)} cy (material ${usd(best.matT,0)} + trucking ${usd(best.truckT,0)}), ${usd(best.dl)}/cy</p>`:`<p class="sub">No pit has a price on file for ${esc(mname(bd.mat))}; haul cost is shown so you can compare distance.</p>`}
-  <div class="scroll"><table class="ctab"><thead><tr><th>Pit</th><th>$/ton</th><th>Miles</th><th>Min</th><th>Delivered /cy</th><th>Material</th><th>Trucking</th><th>Total</th><th></th></tr></thead><tbody>
-  ${rows.map(x=>x.none?`<tr><td>${esc(x.p.name)}</td><td colspan="7" class="match">No driving route found</td><td></td></tr>`:`<tr class="${x===best?'best':''}"><td>${esc(x.p.name)}${x.p.approx?' <span class="note" title="Located by area only">(approx.)</span>':''}</td><td class="calc">${x.pr!=null?usd(x.pr):'—'}</td><td class="calc">${nf(x.miles,1)}</td><td class="calc">${nf(x.tm,0)}</td><td class="calc">${ok(x.dl)?usd(x.dl):'—'}</td><td class="calc">${ok(x.matT)?usd(x.matT,0):'—'}</td><td class="calc">${usd(x.truckT,0)}</td><td class="calc dl">${ok(x.total)?usd(x.total,0):'—'}</td><td><button type="button" class="x" data-bsrc="${esc(x.p.id)}" aria-label="Add ${esc(x.p.name)} as an option">Add</button></td></tr>`).join('')}
-  </tbody></table></div>
-  <p class="note" style="margin-top:8px">${esc(mname(bd.mat))} with ${esc(truck(bd.trk)?.name)} at ${Math.round(bd.pct*100)}% load. Material includes ${mat(bd.mat)?.kind==='dump'?'no tax (dump fee)':`${nf(S.tax,1)}% sales tax`}; drive times include ${esc(nf(num(S.rf.allow),0))}% extra for a loaded truck.${miss.length?` Couldn't locate: ${esc(miss.join(', '))}.`:''}</p>`;
-  if(map){ layer.clearLayers(); const ll=[[a.lat,a.lon]];
-   L.circleMarker([a.lat,a.lon],{radius:9,color:'#fff',weight:2,fillColor:'#231F20',fillOpacity:1}).bindTooltip('Jobsite',{permanent:true,direction:'top',offset:[0,-8]}).addTo(layer);
-   pts.forEach(([p,g])=>{ ll.push([g.lat,g.lon]); L.circleMarker([g.lat,g.lon],{radius:7,color:'#fff',weight:2,fillColor:best?.p===p?'#7F1418':'#939598',fillOpacity:1}).bindTooltip(p.name).addTo(layer); });
-   map.fitBounds(ll,{padding:[40,40]}); }
-  renderSrcs(); busy(false,'');
+  mx={q:a.q,a,miss,rows:pts.map(([p,g],i)=>({id:p.id,g,dur:j.durations[0][i+1],dist:j.distances?.[0]?.[i+1]}))};
+  renderSrcs(); busy(false,''); renderCompare(true);
  }catch(e){ busy(false,{t:e.message||'Something went wrong. Check your connection and try again.',err:1}); }
+}
+function renderCompare(fit){
+ if(!mx) return;
+ if(mx.q!==(S.job||'').trim()){ $('bd-out').innerHTML='<p class="sub">The jobsite changed. Choose "Compare sources" to update drive times.</p>'; return; }
+ const bd=S.bd, base=S.scen[0], m=mat(bd.mat), tax=m?.kind==='dump'?0:S.tax;
+ const rows=mx.rows.map(x=>{ const p=S.sources.find(q=>q.id===x.id); if(!p) return null;
+  if(x.dur==null) return {p,none:1};
+  const tm=x.dur/60*(1+num(S.rf.allow)/100);
+  const r=calc({...base,mat:bd.mat,truck:bd.trk,pct:base.pct,src:p.id,matCost:0,travel:Math.round(tm)});
+  const pr=priceOf(p,bd.mat), matT=pr!=null?pr*(1+tax/100)*r.tpc*S.qty:NaN, truckT=r.perCy*S.qty;
+  return {p,pr,miles:x.dist/1609.344,tm,matT,truckT,total:(ok(matT)?matT:0)+truckT,priced:pr!=null,days:r.days}; }).filter(Boolean);
+ rows.sort((x,y)=>(x.none||0)-(y.none||0)||(y.priced-x.priced)||(x.total-y.total));
+ const best=rows.find(x=>x.priced&&ok(x.total)), max=Math.max(...rows.filter(x=>!x.none).map(x=>x.total),1);
+ const w=v=>ok(v)?v/max*100:0, lbl=(v,pc)=>pc>11?usd(v,0):'';
+ $('bd-out').innerHTML=`${best?`<p class="lead" style="font-size:20px;margin:8px 0 4px"><b>${esc(best.p.name)}</b> has the lowest total: ${usd(best.total,0)} (material ${usd(best.matT,0)} + trucking ${usd(best.truckT,0)}), ${usd(best.total/S.qty)} per cy delivered</p>`:`<p class="sub" style="margin:8px 0 4px">No pit has a price on file for ${esc(mname(bd.mat))}, so only trucking cost is compared. Add prices under Pits and prices.</p>`}
+  <div class="key"><span><i style="background:var(--co)"></i>Material${tax?` (incl. ${nf(tax,1)}% tax)`:''}</span><span><i style="background:#58595b"></i>Trucking</span></div>
+  ${rows.map(x=>x.none?`<div class="src"><div><h4>${esc(x.p.name)}</h4><p class="meta">No driving route found</p></div><div></div><div></div></div>`:`
+  <div class="src${x===best?' best':''}">
+   <div><h4>${esc(x.p.name)}</h4><p class="meta">${x.pr!=null?usd(x.pr)+'/ton':'No price on file'} · ${nf(x.miles,1)} mi · ${nf(x.tm,0)} min${x.p.approx?' · approx. location':''}</p></div>
+   <div class="sbar" role="img" aria-label="Material ${ok(x.matT)?usd(x.matT,0):'not priced'}, trucking ${usd(x.truckT,0)}">${ok(x.matT)?`<span class="m" style="width:${w(x.matT)}%">${lbl(x.matT,w(x.matT))}</span>`:''}<span class="t" style="width:${w(x.truckT)}%">${lbl(x.truckT,w(x.truckT))}</span></div>
+   <button type="button" class="x" data-bsrc="${esc(x.p.id)}" aria-label="Add ${esc(x.p.name)} as an option">Add option</button>
+   <div class="sfig"><span>Material <b>${ok(x.matT)?usd(x.matT,0):'—'}</b></span><span>+ Trucking <b>${usd(x.truckT,0)}</b></span><span class="tot">= Total <b>${ok(x.matT)?usd(x.total,0):'—'}</b></span>${ok(x.matT)?`<span>${usd(x.total/S.qty)}/cy</span>`:''}<span>${nf(x.days,1)} days</span></div>
+  </div>`).join('')}
+  <p class="note" style="margin-top:8px">${esc(truck(bd.trk)?.name)} at ${Math.round(base.pct*100)}% load. Drive times include ${esc(nf(num(S.rf.allow),0))}% extra for a loaded truck.${mx.miss.length?` Couldn't locate: ${esc(mx.miss.join(', '))}.`:''}</p>`;
+ if(fit&&map){ const a=mx.a; layer.clearLayers(); const ll=[[a.lat,a.lon]];
+  L.circleMarker([a.lat,a.lon],{radius:9,color:'#fff',weight:2,fillColor:'#231F20',fillOpacity:1}).bindTooltip('Jobsite',{permanent:true,direction:'top',offset:[0,-8]}).addTo(layer);
+  mx.rows.forEach(x=>{ const p=S.sources.find(q=>q.id===x.id); if(!p) return; ll.push([x.g.lat,x.g.lon]); L.circleMarker([x.g.lat,x.g.lon],{radius:7,color:'#fff',weight:2,fillColor:best?.p===p?'#7F1418':'#939598',fillOpacity:1}).bindTooltip(p.name).addTo(layer); });
+  map.fitBounds(ll,{padding:[40,40]}); }
 }
 
 function start(data){
@@ -849,7 +872,6 @@ function start(data){
  window.claude?.hot?.snapshot?.(()=>({state:S}));
  initMap();
  $('r-go').onclick=findRoute;
- $('bd-go').onclick=()=>buildOption(S.bd.src);
  $('bd-cmp').onclick=comparePits;
  $('b-adds').onclick=()=>{S.sources.push({id:nid('p'),name:'New pit',addr:'',prices:{}}); renderSrcs(); renderBuilder(); renderCards(); snap();};
  $('g-job').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();comparePits();}});
